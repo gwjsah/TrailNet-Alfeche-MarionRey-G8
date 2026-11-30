@@ -1,5 +1,7 @@
-from django.contrib import admin
+﻿from django.contrib import admin
 
-from .models import Trail
+from .models import HazardReport, Trail, TrailReview
 
 admin.site.register(Trail)
+admin.site.register(TrailReview)
+admin.site.register(HazardReport)
