@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 
 {% block title %}Dashboard | TrailNet{% endblock %}
 
@@ -11,18 +11,24 @@
     <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Profile</a>
 </div>
 
-<div class="grid">
-    <section class="card">
-        <h2 style="margin-top: 0; font-size: 1.1rem;">Trail management</h2>
-        <p class="muted">Keep trail details, status, and transport guides accurate.</p>
+<section>
+    <div class="page-head">
+        <h2 class="section-title" style="margin: 0;">Trail management</h2>
         <div class="actions">
             <a href="{% url 'trails:create' %}" class="btn">Add New Trail</a>
             <a href="{% url 'trails:list' %}" class="btn btn-secondary">Manage Trails</a>
         </div>
-    </section>
-    <section class="card">
-        <h2 style="margin-top: 0; font-size: 1.1rem;">Pending hazard reports</h2>
-        <p class="muted">Hazard reports waiting for review will appear here.</p>
-    </section>
-</div>
+    </div>
+</section>
+
+<section style="margin-top: 1rem;">
+    <h2 class="section-title">Pending hazard reports ({{ pending|length }})</h2>
+    {% if pending %}
+        <ul class="trail-list">
+            {% for h in pending %}{% include 'trails/_hazard_row.html' with show_trail=True %}{% endfor %}
+        </ul>
+    {% else %}
+        <div class="card empty">No pending hazard reports. Nothing to review.</div>
+    {% endif %}
+</section>
 {% endblock %}
