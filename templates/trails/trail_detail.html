@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trail.name }} | TrailNet{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="page-head">
+        <div>
+            <h1>{{ trail.name }}</h1>
+            <p class="muted" style="margin: 0.25rem 0 0;">{{ trail.location_name }}</p>
+        </div>
+        <div class="actions">
+            <span class="badge badge-{{ trail.difficulty_css }}">{{ trail.difficulty_level }}</span>
+            <span class="badge badge-{{ trail.status_css }}">{{ trail.status }}</span>
+        </div>
+    </div>
+
+    <dl class="specs">
+        <div><dt>Length</dt><dd>{{ trail.length_km }} km</dd></div>
+        <div><dt>Elevation gain</dt><dd>{{ trail.elev_gain_m }} m</dd></div>
+        <div><dt>Difficulty</dt><dd>{{ trail.difficulty_level }}</dd></div>
+        <div><dt>Status</dt><dd>{{ trail.status }}</dd></div>
+    </dl>
+
+    <h2 style="font-size: 1.15rem; margin: 0 0 0.5rem;">How to get there</h2>
+    <p class="prose">{{ trail.transport_guide }}</p>
+
+    <p class="muted">Last updated {{ trail.updated_at|date:"M j, Y" }}{% if trail.created_by %} &middot; added by {{ trail.created_by.username }}{% endif %}</p>
+
+    <div class="actions" style="margin-top: 1.5rem;">
+        <a href="{% url 'trails:list' %}" class="btn btn-secondary">Back to Trails</a>
+        {% if user.can_manage_trails %}
+            <a href="{% url 'trails:update' trail.pk %}" class="btn">Edit</a>
+            <a href="{% url 'trails:delete' trail.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
