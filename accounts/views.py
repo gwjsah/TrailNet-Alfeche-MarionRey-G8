@@ -74,30 +74,21 @@ def logout_view(request):
 @login_required
 def dashboard_redirect_view(request):
     """Route logged-in users to the dashboard matching their role."""
-    if request.user.is_trail_admin():
+    if request.user.can_manage_trails():
         return redirect('accounts:admin_dashboard')
     return redirect('accounts:rider_dashboard')
 
 
 @role_required(User.ROLE_RIDER)
 def rider_dashboard_view(request):
-    """Dashboard for Riders showing trail activity, ride events, and bike setup."""
+    """Dashboard for Riders: trail links plus placeholders for reviews and hazard reports."""
     return render(request, 'accounts/rider_dashboard.html')
 
 
-@role_required(User.ROLE_ADMIN)
+@role_required(User.ROLE_STEWARD, User.ROLE_ADMIN)
 def admin_dashboard_view(request):
-    """Dashboard for Trail Admins showing trail management and moderation overview."""
-    total_riders = User.objects.filter(role=User.ROLE_RIDER).count()
-    total_admins = User.objects.filter(role=User.ROLE_ADMIN).count()
-    return render(
-        request,
-        'accounts/admin_dashboard.html',
-        {
-            'total_riders': total_riders,
-            'total_admins': total_admins,
-        },
-    )
+    """Dashboard for Stewards and Administrators: trail management and hazard queue."""
+    return render(request, 'accounts/admin_dashboard.html')
 
 
 @login_required

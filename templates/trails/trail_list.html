@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Trails | TrailNet{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Trail Directory</h1>
+    {% if user.can_manage_trails %}
+        <a href="{% url 'trails:create' %}" class="btn">Add New Trail</a>
+    {% endif %}
+</div>
+
+<form method="get" class="filters" role="search">
+    <div class="form-group">
+        <label for="q">Search</label>
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Trail name or location">
+    </div>
+    <div class="form-group">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty" name="difficulty">
+            <option value="">All</option>
+            {% for value, label in difficulties %}
+                <option value="{{ value }}"{% if value == difficulty %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="">All</option>
+            {% for value, label in statuses %}
+                <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="actions">
+        <button type="submit" class="btn">Filter</button>
+        {% if filtered %}<a href="{% url 'trails:list' %}" class="muted">Clear</a>{% endif %}
+    </div>
+</form>
+
+{% if trails %}
+    <ul class="trail-list">
+        {% for trail in trails %}
+            <li class="trail-row">
+                <div>
+                    <h2><a href="{{ trail.get_absolute_url }}">{{ trail.name }}</a></h2>
+                    <div class="trail-meta">
+                        <span>{{ trail.location_name }}</span>
+                        <span>{{ trail.length_km }} km</span>
+                        <span>{{ trail.elev_gain_m }} m gain</span>
+                    </div>
+                </div>
+                <div class="actions">
+                    <span class="badge badge-{{ trail.difficulty_css }}">{{ trail.difficulty_level }}</span>
+                    <span class="badge badge-{{ trail.status_css }}">{{ trail.status }}</span>
+                    {% if user.can_manage_trails %}
+                        <a href="{% url 'trails:update' trail.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+                        <a href="{% url 'trails:delete' trail.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <div class="card empty">
+        {% if filtered %}
+            No trails match your search. <a href="{% url 'trails:list' %}">Clear filters</a> to see all trails.
+        {% else %}
+            No trails yet.
+            {% if user.can_manage_trails %}<a href="{% url 'trails:create' %}">Add the first trail</a>.{% endif %}
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
