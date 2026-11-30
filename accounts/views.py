@@ -1,10 +1,12 @@
-from django.contrib import messages
+﻿from django.contrib import messages
 from django.contrib.auth import get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+
+from trails.models import HazardReport, TrailReview
 
 from .decorators import role_required
 from .forms import ProfileUpdateForm, RiderRegistrationForm
@@ -81,14 +83,20 @@ def dashboard_redirect_view(request):
 
 @role_required(User.ROLE_RIDER)
 def rider_dashboard_view(request):
-    """Dashboard for Riders: trail links plus placeholders for reviews and hazard reports."""
-    return render(request, 'accounts/rider_dashboard.html')
+    """Dashboard for Riders: their recent reviews and hazard reports."""
+    return render(request, 'accounts/rider_dashboard.html', {
+        'reviews': TrailReview.objects.filter(user=request.user).select_related('trail')[:5],
+        'hazards': HazardReport.objects.filter(reported_by=request.user).select_related('trail', 'reported_by')[:5],
+    })
 
 
 @role_required(User.ROLE_STEWARD, User.ROLE_ADMIN)
 def admin_dashboard_view(request):
     """Dashboard for Stewards and Administrators: trail management and hazard queue."""
-    return render(request, 'accounts/admin_dashboard.html')
+    pending = HazardReport.objects.filter(status=HazardReport.Status.PENDING)
+    return render(request, 'accounts/admin_dashboard.html', {
+        'pending': pending.select_related('trail', 'reported_by'),
+    })
 
 
 @login_required

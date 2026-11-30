@@ -1,7 +1,7 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 
@@ -51,3 +51,50 @@ class Trail(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class TrailReview(models.Model):
+    trail = models.ForeignKey(Trail, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='trail_reviews')
+    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    review_text = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+        constraints = [models.UniqueConstraint(fields=['trail', 'user'], name='unique_user_trail_review')]
+
+    def __str__(self):
+        return f'{self.user} - {self.trail} ({self.rating}/5)'
+
+
+class HazardReport(models.Model):
+    class HazardType(models.TextChoices):
+        TREE = 'Fallen Tree'
+        MUDSLIDE = 'Mudslide/Erosion'
+        OBSTRUCTION = 'Trail Obstruction'
+        FEE = 'Fee Change'
+
+    class Status(models.TextChoices):
+        PENDING = 'Pending'
+        VERIFIED = 'Verified'
+        RESOLVED = 'Resolved'
+        DISMISSED = 'Dismissed'
+
+    trail = models.ForeignKey(Trail, on_delete=models.CASCADE, related_name='hazard_reports')
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='hazard_reports')
+    hazard_type = models.CharField(max_length=40, choices=HazardType)
+    description = models.TextField()
+    status = models.CharField(max_length=20, choices=Status, default=Status.PENDING)
+    reported_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-reported_at']
+
+    @property
+    def status_css(self):
+        return {'Pending': 'maintenance', 'Verified': 'closed', 'Resolved': 'open', 'Dismissed': 'black'}[self.status]
+
+    def __str__(self):
+        return f'{self.hazard_type} on {self.trail} ({self.status})'

@@ -1,8 +1,8 @@
-from django.contrib.auth import get_user_model
+﻿from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Trail
+from .models import HazardReport, Trail, TrailReview
 
 User = get_user_model()
 TRAIL = dict(
@@ -78,3 +78,98 @@ class TrailTests(TestCase):
         })
         user.refresh_from_db()
         self.assertEqual((user.full_name, user.mtb_discipline), ('N R', 'Enduro'))
+
+
+class ReviewHazardTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.rider = User.objects.create_user('rider', 'r@x.com', 'pw')
+        cls.other = User.objects.create_user('other', 'o@x.com', 'pw')
+        cls.steward = User.objects.create_user('steward', 'st@x.com', 'pw', role=User.ROLE_STEWARD)
+        cls.trail = Trail.objects.create(**TRAIL)
+
+    def review(self, user, rating=4):
+        return TrailReview.objects.create(trail=self.trail, user=user, rating=rating)
+
+    def hazard(self, user, status='Pending'):
+        return HazardReport.objects.create(
+            trail=self.trail, reported_by=user, hazard_type='Fallen Tree', description='Blocked', status=status)
+
+    def test_review_create_validation_and_one_per_user(self):
+        self.client.force_login(self.rider)
+        url = reverse('trails:review_create', args=[self.trail.pk])
+        for bad in (0, 6):
+            self.assertEqual(self.client.post(url, {'rating': bad}).status_code, 200)
+        self.assertEqual(TrailReview.objects.count(), 0)
+        self.client.post(url, {'rating': 5, 'review_text': 'Great'})
+        self.assertEqual(TrailReview.objects.count(), 1)
+        resp = self.client.get(url)  # BR-11: second attempt goes to edit
+        self.assertRedirects(resp, reverse('trails:review_update', args=[TrailReview.objects.get().pk]))
+        self.client.post(url, {'rating': 1})
+        self.assertEqual(TrailReview.objects.count(), 1)
+
+    def test_review_ownership_and_moderation(self):
+        review = self.review(self.rider)
+        edit, delete = (reverse(f'trails:review_{a}', args=[review.pk]) for a in ('update', 'delete'))
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(edit, {'rating': 1}).status_code, 403)
+        self.assertEqual(self.client.post(delete).status_code, 403)
+        self.client.force_login(self.steward)
+        self.assertEqual(self.client.post(edit, {'rating': 1}).status_code, 403)  # moderators delete only
+        self.client.post(delete)
+        self.assertEqual(TrailReview.objects.count(), 0)
+
+    def test_detail_shows_average_rating(self):
+        self.review(self.rider, 5)
+        self.review(self.other, 2)
+        self.client.force_login(self.rider)
+        self.assertEqual(self.client.get(self.trail.get_absolute_url()).context['avg_rating'], 3.5)
+
+    def test_hazard_rider_lifecycle(self):
+        self.client.force_login(self.rider)
+        self.client.post(reverse('trails:hazard_create', args=[self.trail.pk]), {'hazard_type': 'Fee Change', 'description': 'PHP 50 now'})
+        report = HazardReport.objects.get()
+        self.assertEqual((report.status, report.reported_by), ('Pending', self.rider))
+        self.client.post(reverse('trails:hazard_update', args=[report.pk]), {'hazard_type': 'Fee Change', 'description': 'PHP 80'})
+        report.refresh_from_db()
+        self.assertEqual(report.description, 'PHP 80')
+        self.client.post(reverse('trails:hazard_delete', args=[report.pk]))
+        self.assertEqual(HazardReport.objects.count(), 0)
+
+    def test_hazard_locked_after_review_and_not_editable_by_others(self):
+        report = self.hazard(self.rider, status='Verified')
+        self.client.force_login(self.rider)
+        self.client.post(reverse('trails:hazard_update', args=[report.pk]), {'hazard_type': 'Fee Change', 'description': 'x'})
+        self.client.post(reverse('trails:hazard_delete', args=[report.pk]))
+        report.refresh_from_db()
+        self.assertEqual(report.description, 'Blocked')
+        pending = self.hazard(self.rider)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.post(reverse('trails:hazard_delete', args=[pending.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse('trails:hazard_update', args=[pending.pk])).status_code, 403)
+
+    def test_status_changes_are_steward_only(self):
+        report = self.hazard(self.rider)
+        url = reverse('trails:hazard_status', args=[report.pk])
+        self.client.force_login(self.rider)
+        self.assertEqual(self.client.post(url, {'status': 'Verified'}).status_code, 403)
+        self.client.force_login(self.steward)
+        self.client.post(url, {'status': 'Verified'})
+        report.refresh_from_db()
+        self.assertEqual(report.status, 'Verified')
+        self.client.post(url, {'status': 'Bogus'})
+        report.refresh_from_db()
+        self.assertEqual(report.status, 'Verified')
+        self.client.post(reverse('trails:hazard_delete', args=[report.pk]))  # steward may delete any
+        self.assertEqual(HazardReport.objects.count(), 0)
+
+    def test_dashboards_show_live_data(self):
+        self.review(self.rider)
+        self.hazard(self.rider)
+        self.client.force_login(self.rider)
+        resp = self.client.get(reverse('accounts:rider_dashboard'))
+        self.assertEqual((len(resp.context['reviews']), len(resp.context['hazards'])), (1, 1))
+        self.client.force_login(self.steward)
+        resp = self.client.get(reverse('accounts:admin_dashboard'))
+        self.assertEqual(len(resp.context['pending']), 1)
+        self.assertContains(resp, 'Dismiss')
