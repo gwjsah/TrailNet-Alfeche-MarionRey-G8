@@ -11,7 +11,7 @@ class UserAdmin(BaseUserAdmin):
     fieldsets = BaseUserAdmin.fieldsets + (
         (
             'TrailNet Profile',
-            {'fields': ('role', 'contact_number', 'profile_photo', 'bike_setup')},
+            {'fields': ('role', 'full_name', 'mtb_discipline', 'emergency_contact', 'contact_number', 'profile_photo', 'bike_setup')},
         ),
     )
     add_fieldsets = BaseUserAdmin.add_fieldsets + (

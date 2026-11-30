@@ -1,26 +1,28 @@
 {% extends 'base.html' %}
 
-{% block title %}Trail Admin Dashboard | TrailNet{% endblock %}
+{% block title %}Dashboard | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card" style="margin-bottom: 1.5rem;">
-    <h1 style="margin-top: 0;">Trail Admin Dashboard</h1>
-    <p>Welcome, <strong>{{ user.first_name|default:user.username }}</strong> ({{ user.get_role_display }})</p>
-    <p class="muted">Manage seed trails, review flagged trail/transportation guides, and monitor the riding community.</p>
+<div class="page-head">
+    <div>
+        <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
+        <p class="muted" style="margin: 0.25rem 0 0;">{{ user.role }}</p>
+    </div>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Profile</a>
 </div>
 
 <div class="grid">
-    <div class="card">
-        <h3 style="margin-top: 0;">Registered Riders</h3>
-        <p style="font-size: 1.8rem; font-weight: 700; margin: 0;">{{ total_riders }}</p>
-    </div>
-    <div class="card">
-        <h3 style="margin-top: 0;">Trail Admins</h3>
-        <p style="font-size: 1.8rem; font-weight: 700; margin: 0;">{{ total_admins }}</p>
-    </div>
-    <div class="card">
-        <h3 style="margin-top: 0;">Moderation Queue</h3>
-        <p class="muted">Flagged trail guides &amp; outdated transport reports will appear here.</p>
-    </div>
+    <section class="card">
+        <h2 style="margin-top: 0; font-size: 1.1rem;">Trail management</h2>
+        <p class="muted">Keep trail details, status, and transport guides accurate.</p>
+        <div class="actions">
+            <a href="{% url 'trails:create' %}" class="btn">Add New Trail</a>
+            <a href="{% url 'trails:list' %}" class="btn btn-secondary">Manage Trails</a>
+        </div>
+    </section>
+    <section class="card">
+        <h2 style="margin-top: 0; font-size: 1.1rem;">Pending hazard reports</h2>
+        <p class="muted">Hazard reports waiting for review will appear here.</p>
+    </section>
 </div>
 {% endblock %}
