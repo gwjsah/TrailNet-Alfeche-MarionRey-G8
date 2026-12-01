@@ -3,14 +3,19 @@
 {% block title %}My Profile | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card auth-card">
-    <h1 style="margin-top: 0;">{{ profile_user.full_name|default:profile_user.username }}</h1>
-    <p class="muted">@{{ profile_user.username }} &middot; {{ profile_user.role }}</p>
+<div class="card auth-card" style="max-width: 560px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+        <div>
+            <h1>{{ profile_user.full_name|default:profile_user.username }}</h1>
+            <p class="muted" style="margin: 0.15rem 0 0;">@{{ profile_user.username }}</p>
+        </div>
+        <span class="badge badge-role">{{ profile_user.role }}</span>
+    </div>
 
     <dl class="specs" style="grid-template-columns: 1fr;">
-        <div><dt>Email</dt><dd style="font-size: 1rem;">{{ profile_user.email }}</dd></div>
-        <div><dt>MTB discipline</dt><dd style="font-size: 1rem;">{{ profile_user.mtb_discipline|default:"Not set" }}</dd></div>
-        <div><dt>Emergency contact</dt><dd style="font-size: 1rem;">{{ profile_user.emergency_contact|default:"Not set" }}</dd></div>
+        <div><dt>Email</dt><dd style="font-size: 1rem; font-weight: 600;">{{ profile_user.email }}</dd></div>
+        <div><dt>MTB Discipline</dt><dd style="font-size: 1rem; font-weight: 600;">{{ profile_user.mtb_discipline|default:"Not set" }}</dd></div>
+        <div><dt>Emergency Contact</dt><dd style="font-size: 1rem; font-weight: 600;">{{ profile_user.emergency_contact|default:"Not set" }}</dd></div>
     </dl>
 
     <div class="actions">

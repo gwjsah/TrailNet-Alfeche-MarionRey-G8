@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="card auth-card">
-    <h1 style="margin-top: 0;">Create your TrailNet account</h1>
-    <p class="muted">Discover Cebu trails, ride with your crew, and chase the podium.</p>
+    <h1>Create your TrailNet account</h1>
+    <p class="muted" style="margin: 0 0 1.25rem;">Discover Cebu trails, check conditions, and ride prepared.</p>
 
     <form method="post" novalidate>
         {% csrf_token %}
@@ -32,7 +32,7 @@
         <button type="submit" class="btn btn-full">Create Account</button>
     </form>
 
-    <p class="muted" style="margin-top: 1.25rem; text-align: center;">
+    <p class="muted" style="margin: 1.25rem 0 0; text-align: center;">
         Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
     </p>
 </div>

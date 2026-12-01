@@ -1,12 +1,15 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Dashboard | TrailNet{% endblock %}
 
 {% block content %}
 <div class="page-head">
     <div>
-        <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
-        <p class="muted" style="margin: 0.25rem 0 0;">{{ user.role }}</p>
+        <h1>{{ user.full_name|default:user.username }}</h1>
+        <div class="trail-meta">
+            <span class="badge badge-role">{{ user.role }}</span>
+            {% if user.mtb_discipline %}<span>{{ user.mtb_discipline }}</span>{% endif %}
+        </div>
     </div>
     <div class="actions">
         <a href="{% url 'trails:list' %}" class="btn">Browse Trails</a>
@@ -14,16 +17,40 @@
     </div>
 </div>
 
-<section>
+<div class="snapshot-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+        <span class="micro-label">Your Activity Snapshot</span>
+        <a href="{% url 'trails:list' %}" style="font-size: 0.85rem; font-weight: 600;">Explore Trails</a>
+    </div>
+    <dl class="specs" style="margin: 0.75rem 0 0; padding: 0.85rem 0 0; border-bottom: none;">
+        <div>
+            <dt>Recent Reviews</dt>
+            <dd>{{ reviews|length }}</dd>
+        </div>
+        <div>
+            <dt>Hazard Reports</dt>
+            <dd>{{ hazards|length }}</dd>
+        </div>
+        <div>
+            <dt>MTB Discipline</dt>
+            <dd style="font-size: 1.1rem;">{{ user.mtb_discipline|default:"Not set" }}</dd>
+        </div>
+    </dl>
+</div>
+
+<section class="section">
     <h2 class="section-title">My recent reviews</h2>
     {% if reviews %}
         <ul class="trail-list">
             {% for r in reviews %}
                 <li class="trail-row">
                     <div>
-                        <strong><a href="{{ r.trail.get_absolute_url }}">{{ r.trail.name }}</a></strong>
-                        <span class="muted">&middot; {{ r.rating }} / 5 &middot; {{ r.updated_at|date:"M j, Y" }}</span>
-                        {% if r.review_text %}<p class="prose" style="margin: 0.25rem 0 0;">{{ r.review_text|truncatechars:160 }}</p>{% endif %}
+                        <h2><a href="{{ r.trail.get_absolute_url }}">{{ r.trail.name }}</a></h2>
+                        <div class="trail-meta">
+                            <span class="stars">{{ r.rating }} / 5</span>
+                            <span>{{ r.updated_at|date:"M j, Y" }}</span>
+                        </div>
+                        {% if r.review_text %}<p class="prose" style="margin: 0.4rem 0 0;">{{ r.review_text|truncatechars:160 }}</p>{% endif %}
                     </div>
                     <div class="actions">
                         <a href="{% url 'trails:review_update' r.pk %}" class="btn btn-sm btn-secondary">Edit</a>
@@ -40,7 +67,7 @@
     {% endif %}
 </section>
 
-<section style="margin-top: 2rem;">
+<section class="section">
     <h2 class="section-title">My hazard reports</h2>
     {% if hazards %}
         <ul class="trail-list">

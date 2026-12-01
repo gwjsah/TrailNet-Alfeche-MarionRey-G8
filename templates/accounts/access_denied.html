@@ -4,8 +4,8 @@
 
 {% block content %}
 <div class="card auth-card">
-    <h1 style="margin-top: 0;">Access denied</h1>
-    <p>Your role ({{ user.role }}) can't open this page. Trail changes are limited to Stewards and Administrators.</p>
+    <h1>Access denied</h1>
+    <p class="muted">Your role ({{ user.role }}) can't open this page. Trail management is limited to Stewards and Administrators.</p>
     <a href="{% url 'accounts:dashboard_redirect' %}" class="btn">Go to My Dashboard</a>
 </div>
 {% endblock %}

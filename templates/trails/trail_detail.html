@@ -22,10 +22,10 @@
         <div><dt>Status</dt><dd>{{ trail.status }}</dd></div>
     </dl>
 
-    <h2 style="font-size: 1.15rem; margin: 0 0 0.5rem;">How to get there</h2>
-    <p class="prose">{{ trail.transport_guide }}</p>
+    <h2 class="section-title" style="margin-bottom: 0.45rem;">How to get there</h2>
+    <p class="prose" style="margin-top: 0;">{{ trail.transport_guide }}</p>
 
-    <p class="muted">Last updated {{ trail.updated_at|date:"M j, Y" }}{% if trail.created_by %} &middot; added by {{ trail.created_by.username }}{% endif %}</p>
+    <p class="muted" style="margin-bottom: 0;">Last updated {{ trail.updated_at|date:"M j, Y" }}{% if trail.created_by %} &middot; added by {{ trail.created_by.username }}{% endif %}</p>
 
     <div class="actions" style="margin-top: 1.5rem;">
         <a href="{% url 'trails:list' %}" class="btn btn-secondary">Back to Trails</a>
@@ -36,13 +36,13 @@
     </div>
 </div>
 
-<section style="margin-top: 2rem;">
+<section class="section">
     <div class="page-head">
         <div>
-            <h2 style="margin: 0; font-size: 1.3rem;">Reviews</h2>
+            <h2 class="section-title" style="margin: 0;">Reviews</h2>
             <p class="muted" style="margin: 0.25rem 0 0;">
                 {% if avg_rating %}
-                    <span class="stars" aria-hidden="true">{{ avg_rating|floatformat:1 }} / 5</span>
+                    <span class="stars">{{ avg_rating|floatformat:1 }} / 5</span>
                     &middot; {{ reviews|length }} review{{ reviews|length|pluralize }}
                 {% else %}
                     No reviews yet.
@@ -67,9 +67,9 @@
             {% for review in reviews %}
                 <li class="trail-row">
                     <div>
-                        <strong>{{ review.rating }} / 5</strong>
+                        <span class="stars">{{ review.rating }} / 5</span>
                         <span class="muted">&middot; {{ review.user.full_name|default:review.user.username }} &middot; {{ review.updated_at|date:"M j, Y" }}</span>
-                        {% if review.review_text %}<p class="prose" style="margin: 0.25rem 0 0;">{{ review.review_text }}</p>{% endif %}
+                        {% if review.review_text %}<p class="prose" style="margin: 0.35rem 0 0;">{{ review.review_text }}</p>{% endif %}
                     </div>
                     {% if review.user_id != user.id and user.can_manage_trails %}
                         <form method="post" action="{% url 'trails:review_delete' review.pk %}" class="inline-form" onsubmit="return confirm('Delete this review?')">
@@ -83,9 +83,9 @@
     {% endif %}
 </section>
 
-<section style="margin-top: 2rem;">
+<section class="section">
     <div class="page-head">
-        <h2 style="margin: 0; font-size: 1.3rem;">Hazard reports</h2>
+        <h2 class="section-title" style="margin: 0;">Hazard reports</h2>
         <a href="{% url 'trails:hazard_create' trail.pk %}" class="btn">Report a Hazard</a>
     </div>
     {% if hazards %}

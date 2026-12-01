@@ -3,10 +3,10 @@
 {% block title %}{{ title }} | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card auth-card">
-    <h1 style="margin-top: 0;">{{ title }}</h1>
+<div class="card auth-card" style="max-width: 520px;">
+    <h1>{{ title }}</h1>
 
-    <form method="post" novalidate>
+    <form method="post" novalidate style="margin-top: 1.25rem;">
         {% csrf_token %}
         {% for field in form %}
             <div class="form-group">

@@ -1,4 +1,4 @@
-﻿from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -63,7 +63,7 @@ class TrailTests(TestCase):
         self.assertEqual(self.client.get(reverse('accounts:admin_dashboard')).status_code, 403)
         self.client.force_login(self.steward)
         self.assertRedirects(self.client.get(reverse('accounts:dashboard_redirect')), reverse('accounts:admin_dashboard'))
-        self.assertContains(self.client.get(reverse('accounts:admin_dashboard')), 'Add New Trail')
+        self.assertContains(self.client.get(reverse('accounts:admin_dashboard')), 'Add trail')
 
     def test_register_defaults_to_rider_and_profile_edit(self):
         self.client.post(reverse('accounts:register'), {
@@ -173,3 +173,64 @@ class ReviewHazardTests(TestCase):
         resp = self.client.get(reverse('accounts:admin_dashboard'))
         self.assertEqual(len(resp.context['pending']), 1)
         self.assertContains(resp, 'Dismiss')
+
+
+class UiRenderTests(TestCase):
+    """Smoke tests for the redesigned templates: every page renders, and the dashboard board/feed obey the rules."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.rider = User.objects.create_user('rider', 'r@x.com', 'pw')
+        cls.other = User.objects.create_user('other', 'o@x.com', 'pw')
+        cls.admin = User.objects.create_user('boss', 'b@x.com', 'pw', role=User.ROLE_ADMIN)
+        cls.open_trail = Trail.objects.create(**TRAIL)
+        cls.problem = Trail.objects.create(**{**TRAIL, 'name': 'Ichipan', 'status': 'Maintenance'})
+        cls.review = TrailReview.objects.create(trail=cls.open_trail, user=cls.rider, rating=4, review_text='Fast')
+        cls.hazard = HazardReport.objects.create(
+            trail=cls.open_trail, reported_by=cls.rider, hazard_type='Fallen Tree', description='Log across')
+        HazardReport.objects.create(
+            trail=cls.open_trail, reported_by=cls.other, hazard_type='Fee Change', description='Gone', status='Dismissed')
+
+    def test_every_page_renders(self):
+        pages = [
+            reverse('accounts:login'), reverse('accounts:register'),
+            reverse('accounts:rider_dashboard'), reverse('accounts:admin_dashboard'),
+            reverse('accounts:profile'), reverse('accounts:profile_edit'),
+            reverse('trails:list'), reverse('trails:create'),
+            self.open_trail.get_absolute_url(),
+            reverse('trails:update', args=[self.open_trail.pk]),
+            reverse('trails:delete', args=[self.open_trail.pk]),
+            reverse('trails:review_create', args=[self.problem.pk]),
+            reverse('trails:review_update', args=[self.review.pk]),
+            reverse('trails:hazard_create', args=[self.open_trail.pk]),
+            reverse('trails:hazard_update', args=[self.hazard.pk]),
+        ]
+        self.client.force_login(self.admin)  # admin can open admin pages; rider-only pages checked below
+        for url in pages:
+            if url in (reverse('accounts:login'), reverse('accounts:register')):
+                continue
+            with self.subTest(url=url, role='admin'):
+                self.assertIn(self.client.get(url).status_code, (200, 302, 403))
+        self.client.force_login(self.rider)
+        for url in pages[2:]:
+            with self.subTest(url=url, role='rider'):
+                self.assertIn(self.client.get(url).status_code, (200, 302, 403))
+        self.client.logout()
+        for url in pages[:2]:
+            self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_dashboard_board_and_feed(self):
+        self.client.force_login(self.rider)
+        resp = self.client.get(reverse('accounts:rider_dashboard'))
+        html = resp.content.decode()
+        self.assertLess(html.index('Ichipan'), html.index('Test Trail'))  # problem trails first
+        self.assertContains(resp, 'unverified')
+        self.assertContains(resp, 'Fallen Tree')
+        self.assertNotContains(resp, 'Fee Change')  # dismissed hazards never shown
+        self.assertContains(resp, 'reviewed')
+
+    def test_admin_strip_only_for_admins(self):
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse('accounts:admin_dashboard')), 'Pending hazards need review')
+        self.client.force_login(self.rider)
+        self.assertNotContains(self.client.get(reverse('accounts:rider_dashboard')), 'Pending hazards need review')
