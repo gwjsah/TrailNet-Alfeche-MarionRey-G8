@@ -1,25 +1,36 @@
 {% extends 'base.html' %}
 
 {% block title %}{{ title }} | TrailNet{% endblock %}
+{% block shell_class %} shell--narrow{% endblock %}
 
 {% block content %}
-<div class="card auth-card" style="max-width: 520px;">
-    <h1>{{ title }}</h1>
-
-    <form method="post" novalidate style="margin-top: 1.25rem;">
+<section class="card">
+    <div class="form-head">
+        <h1>{{ title }}</h1>
+        <p class="text-muted">{% if form.instance.pk %}You can only have one review per trail, so this updates your existing one.{% else %}One review per trail. You can edit it later.{% endif %}</p>
+    </div>
+    <form method="post" novalidate>
         {% csrf_token %}
         {% for field in form %}
-            <div class="form-group">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}{{ field.errors }}{% endif %}
-            </div>
+            {% if field.name == 'rating' %}
+                <div class="field{% if field.errors %} field--error{% endif %}">
+                    <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <div class="star-input" role="group" aria-label="Choose a rating" data-star-input>
+                        {% for n in "12345"|make_list %}
+                            <button type="button" class="star-input__btn" data-value="{{ n }}" aria-label="{{ n }} star{{ n|pluralize }}"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg></button>
+                        {% endfor %}
+                    </div>
+                    {{ field }}
+                    {% if field.errors %}{{ field.errors }}{% endif %}
+                </div>
+            {% else %}
+                {% include 'partials/_field.html' %}
+            {% endif %}
         {% endfor %}
-
         <div class="actions">
-            <button type="submit" class="btn">Save</button>
-            <a href="{{ trail.get_absolute_url }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn--primary">{% if form.instance.pk %}Save changes{% else %}Post review{% endif %}</button>
+            <a href="{{ trail.get_absolute_url }}" class="btn btn--secondary">Cancel</a>
         </div>
     </form>
-</div>
+</section>
 {% endblock %}

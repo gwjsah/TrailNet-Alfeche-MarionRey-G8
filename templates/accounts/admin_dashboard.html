@@ -5,41 +5,41 @@
 {% block content %}
 <div class="page-head">
     <div>
-        <h1>{{ user.full_name|default:user.username }}</h1>
-        <div class="trail-meta">
-            <span class="badge badge-role">{{ user.role }}</span>
-            <span>Trail Operations</span>
-        </div>
+        <h1>Hi, {{ user.full_name|default:user.username }}</h1>
+        <p class="text-muted">Trail operations for Cebu. <span class="role-tag">{{ user.role }}</span></p>
     </div>
     <div class="actions">
-        <a href="{% url 'trails:create' %}" class="btn">Add New Trail</a>
-        <a href="{% url 'trails:list' %}" class="btn btn-secondary">Manage Trails</a>
-        <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Profile</a>
+        <a href="{% url 'trails:create' %}" class="btn btn--primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Add trail</a>
+        <a href="{% url 'trails:list' %}" class="btn btn--secondary">Manage trails</a>
     </div>
 </div>
 
-<div class="snapshot-card">
-    <span class="micro-label">Moderation Snapshot</span>
-    <dl class="specs" style="margin: 0.75rem 0 0; padding: 0.85rem 0 0; border-bottom: none;">
-        <div>
-            <dt>Pending Hazard Reports</dt>
-            <dd>{{ pending|length }}</dd>
-        </div>
-        <div>
-            <dt>Access Level</dt>
-            <dd style="font-size: 1.1rem;">{{ user.role }}</dd>
-        </div>
-    </dl>
-</div>
+{% if pending %}
+    <div class="admin-strip" role="status">
+        <span class="admin-strip__text">
+            <svg class="icon icon--lg" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <span class="admin-strip__count">{{ pending|length }}</span>
+            Pending hazards need review
+        </span>
+        <a href="#review-queue" class="btn btn--secondary btn--sm">Review now</a>
+    </div>
+{% endif %}
 
-<section class="section">
-    <h2 class="section-title">Pending hazard reports ({{ pending|length }})</h2>
+{% include 'accounts/_dashboard_core.html' %}
+
+<section class="card card--flush section" id="review-queue" aria-labelledby="queue-title">
+    <div class="section__head rows__item">
+        <h2 id="queue-title">Pending hazard reports ({{ pending|length }})</h2>
+    </div>
     {% if pending %}
-        <ul class="trail-list">
+        <ul class="rows">
             {% for h in pending %}{% include 'trails/_hazard_row.html' with show_trail=True %}{% endfor %}
         </ul>
     {% else %}
-        <div class="card empty">No pending hazard reports. Nothing to review.</div>
+        <div class="empty">
+            <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></div>
+            <p>All caught up. No pending hazard reports.</p>
+        </div>
     {% endif %}
 </section>
 {% endblock %}

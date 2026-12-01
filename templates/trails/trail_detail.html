@@ -1,99 +1,135 @@
 {% extends 'base.html' %}
+{% load trail_ui %}
 
 {% block title %}{{ trail.name }} | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="page-head">
+{% with avg=trail|avg_rating %}
+{% rating_distribution trail as dist %}
+
+<section class="card hero">
+    <div class="hero__top">
         <div>
             <h1>{{ trail.name }}</h1>
-            <p class="muted" style="margin: 0.25rem 0 0;">{{ trail.location_name }}</p>
+            <p class="hero__loc">{{ trail.location_name }} &middot; updated {{ trail.updated_at|timesince }} ago</p>
         </div>
-        <div class="actions">
-            <span class="badge badge-{{ trail.difficulty_css }}">{{ trail.difficulty_level }}</span>
-            <span class="badge badge-{{ trail.status_css }}">{{ trail.status }}</span>
+        <div class="hero__badges">
+            {% include 'partials/_difficulty_badge.html' with trail=trail %}
+            {% include 'partials/_status_chip.html' with trail=trail %}
         </div>
     </div>
 
-    <dl class="specs">
-        <div><dt>Length</dt><dd>{{ trail.length_km }} km</dd></div>
-        <div><dt>Elevation gain</dt><dd>{{ trail.elev_gain_m }} m</dd></div>
-        <div><dt>Difficulty</dt><dd>{{ trail.difficulty_level }}</dd></div>
-        <div><dt>Status</dt><dd>{{ trail.status }}</dd></div>
+    <dl class="stats stats--ruled">
+        <div><dt class="stat__label">Distance</dt><dd class="stat__value">{{ trail.length_km }}<span class="stat__unit">km</span></dd></div>
+        <div><dt class="stat__label">Climb</dt><dd class="stat__value">{{ trail.elev_gain_m }}<span class="stat__unit">m</span></dd></div>
+        <div><dt class="stat__label">Rating</dt><dd class="stat__value{% if avg %} stat__value--accent{% endif %}">{% if avg %}{{ avg|floatformat:1 }}<span class="stat__unit">/5</span>{% else %}&ndash;{% endif %}</dd></div>
+        <div><dt class="stat__label">Reviews</dt><dd class="stat__value">{{ reviews|length }}</dd></div>
     </dl>
 
-    <h2 class="section-title" style="margin-bottom: 0.45rem;">How to get there</h2>
-    <p class="prose" style="margin-top: 0;">{{ trail.transport_guide }}</p>
-
-    <p class="muted" style="margin-bottom: 0;">Last updated {{ trail.updated_at|date:"M j, Y" }}{% if trail.created_by %} &middot; added by {{ trail.created_by.username }}{% endif %}</p>
-
-    <div class="actions" style="margin-top: 1.5rem;">
-        <a href="{% url 'trails:list' %}" class="btn btn-secondary">Back to Trails</a>
-        {% if user.can_manage_trails %}
-            <a href="{% url 'trails:update' trail.pk %}" class="btn">Edit</a>
-            <a href="{% url 'trails:delete' trail.pk %}" class="btn btn-danger">Delete</a>
-        {% endif %}
+    <div class="hero__alert">
+        <span class="text-label">Active hazards</span>
+        {% for h in hazards %}
+            {% if h.status == 'Pending' or h.status == 'Verified' %}
+                <a href="#hazards">{% include 'partials/_hazard_type.html' with type=h.hazard_type state=h.status|lower %}</a>
+            {% endif %}
+        {% endfor %}
+        <span class="text-muted">Pending reports are unverified. Only an admin changes trail status.</span>
     </div>
-</div>
 
-<section class="section">
-    <div class="page-head">
-        <div>
-            <h2 class="section-title" style="margin: 0;">Reviews</h2>
-            <p class="muted" style="margin: 0.25rem 0 0;">
-                {% if avg_rating %}
-                    <span class="stars">{{ avg_rating|floatformat:1 }} / 5</span>
-                    &middot; {{ reviews|length }} review{{ reviews|length|pluralize }}
-                {% else %}
-                    No reviews yet.
-                {% endif %}
-            </p>
-        </div>
+    <div class="actions hero__actions">
         {% if my_review %}
-            <div class="actions">
-                <a href="{% url 'trails:review_update' my_review.pk %}" class="btn btn-secondary">Edit My Review</a>
-                <form method="post" action="{% url 'trails:review_delete' my_review.pk %}" class="inline-form" onsubmit="return confirm('Delete your review?')">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger">Delete My Review</button>
-                </form>
-            </div>
+            <a href="{% url 'trails:review_update' my_review.pk %}" class="btn btn--primary">Edit your review</a>
         {% else %}
-            <a href="{% url 'trails:review_create' trail.pk %}" class="btn">Write a Review</a>
+            <a href="{% url 'trails:review_create' trail.pk %}" class="btn btn--primary">Write a review</a>
+        {% endif %}
+        <a href="{% url 'trails:hazard_create' trail.pk %}" class="btn btn--secondary">Report a hazard</a>
+        <a href="{% url 'trails:list' %}" class="btn btn--ghost">Back to trails</a>
+        {% if user.can_manage_trails %}
+            <a href="{% url 'trails:update' trail.pk %}" class="btn btn--ghost">Edit trail</a>
+            <a href="{% url 'trails:delete' trail.pk %}" class="btn btn--danger">Delete trail</a>
         {% endif %}
     </div>
-
-    {% if reviews %}
-        <ul class="trail-list">
-            {% for review in reviews %}
-                <li class="trail-row">
-                    <div>
-                        <span class="stars">{{ review.rating }} / 5</span>
-                        <span class="muted">&middot; {{ review.user.full_name|default:review.user.username }} &middot; {{ review.updated_at|date:"M j, Y" }}</span>
-                        {% if review.review_text %}<p class="prose" style="margin: 0.35rem 0 0;">{{ review.review_text }}</p>{% endif %}
-                    </div>
-                    {% if review.user_id != user.id and user.can_manage_trails %}
-                        <form method="post" action="{% url 'trails:review_delete' review.pk %}" class="inline-form" onsubmit="return confirm('Delete this review?')">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
-                    {% endif %}
-                </li>
-            {% endfor %}
-        </ul>
-    {% endif %}
 </section>
 
-<section class="section">
-    <div class="page-head">
-        <h2 class="section-title" style="margin: 0;">Hazard reports</h2>
-        <a href="{% url 'trails:hazard_create' trail.pk %}" class="btn">Report a Hazard</a>
+<div class="detail-grid">
+    <div class="detail-stack">
+        <section class="card">
+            <div class="section__head"><h2>How to get there</h2></div>
+            <p class="text-prose">{{ trail.transport_guide }}</p>
+            {% if trail.created_by %}<p class="text-muted">Added by {{ trail.created_by.username }}</p>{% endif %}
+        </section>
+
+        <section class="card card--flush" id="reviews" aria-labelledby="reviews-title">
+            <div class="section__head rows__item">
+                <h2 id="reviews-title">Rider reviews ({{ reviews|length }})</h2>
+                {% if not my_review %}<a href="{% url 'trails:review_create' trail.pk %}" class="btn btn--primary btn--sm">Write a review</a>{% endif %}
+            </div>
+            {% if reviews %}
+                <ul class="rows">
+                    {% for review in reviews %}
+                        <li class="rows__item">
+                            <div class="rows__body">
+                                <div class="review__who">
+                                    <span class="avatar avatar--sm" aria-hidden="true">{{ review.user.username|first|upper }}</span>
+                                    <div>
+                                        <span class="review__name">{{ review.user.full_name|default:review.user.username }}</span>
+                                        {% include 'partials/_stars.html' with rating=review.rating %}
+                                        <div class="text-muted">{{ review.updated_at|timesince }} ago</div>
+                                    </div>
+                                </div>
+                                {% if review.review_text %}<p class="text-prose">{{ review.review_text }}</p>{% endif %}
+                            </div>
+                            <div class="actions">
+                                {% if review.user_id == user.id %}
+                                    <a href="{% url 'trails:review_update' review.pk %}" class="btn btn--secondary btn--sm">Edit</a>
+                                {% endif %}
+                                {% if review.user_id == user.id or user.can_manage_trails %}
+                                    <form method="post" action="{% url 'trails:review_delete' review.pk %}" class="inline-form" data-confirm="Delete this review?">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty"><p>No reviews yet. Be the first to review {{ trail.name }}.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="card card--flush" id="hazards" aria-labelledby="hazards-title">
+            <div class="section__head rows__item">
+                <h2 id="hazards-title">Hazard reports</h2>
+                <a href="{% url 'trails:hazard_create' trail.pk %}" class="btn btn--secondary btn--sm">Report a hazard</a>
+            </div>
+            {% if hazards %}
+                <ul class="rows">
+                    {% for h in hazards %}{% include 'trails/_hazard_row.html' %}{% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty"><p>No active hazards reported on this trail.</p></div>
+            {% endif %}
+        </section>
     </div>
-    {% if hazards %}
-        <ul class="trail-list">
-            {% for h in hazards %}{% include 'trails/_hazard_row.html' %}{% endfor %}
-        </ul>
-    {% else %}
-        <div class="card empty">No active hazards reported.</div>
-    {% endif %}
-</section>
+
+    <aside class="card" aria-labelledby="summary-title">
+        <div class="section__head"><h2 id="summary-title">Rating summary</h2></div>
+        <div class="rating-summary__score">
+            <span class="rating-summary__num">{% if avg %}{{ avg|floatformat:1 }}{% else %}&ndash;{% endif %}</span>
+            <span class="text-muted">out of 5 &middot; {{ reviews|length }} review{{ reviews|length|pluralize }}</span>
+        </div>
+        {% if avg %}{% include 'partials/_stars.html' with rating=avg %}{% endif %}
+        <div class="dist" role="list" aria-label="Rating breakdown">
+            {% for row in dist.rows %}
+                <div class="dist__row" role="listitem">
+                    <span>{{ row.stars }}&#9733;</span>
+                    <progress class="dist__bar" value="{{ row.count }}" max="{{ dist.max }}" aria-label="{{ row.count }} reviews with {{ row.stars }} stars"></progress>
+                    <span>{{ row.count }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </aside>
+</div>
+{% endwith %}
 {% endblock %}

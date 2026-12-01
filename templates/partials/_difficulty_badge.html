@@ -1,0 +1,13 @@
+{# Difficulty badge: shape = meaning (circle/square/diamond/two diamonds), color only reinforces. Usage: include with trail=trail #}
+<span class="diff">
+    {% if trail.difficulty_css == 'green' %}
+        <svg class="diff__shape diff__shape--circle" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5"/></svg>
+    {% elif trail.difficulty_css == 'blue' %}
+        <svg class="diff__shape diff__shape--square" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="1"/></svg>
+    {% elif trail.difficulty_css == 'black' %}
+        <svg class="diff__shape diff__shape--diamond" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,0.8 11.2,6 6,11.2 0.8,6"/></svg>
+    {% else %}
+        <svg class="diff__shape diff__shape--double" viewBox="0 0 24 12" aria-hidden="true"><polygon points="6,0.8 11.2,6 6,11.2 0.8,6"/><polygon points="18,0.8 23.2,6 18,11.2 12.8,6"/></svg>
+    {% endif %}
+    {{ trail.difficulty_level }}
+</span>

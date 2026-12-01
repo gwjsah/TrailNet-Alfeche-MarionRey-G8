@@ -1,0 +1,7 @@
+{# One form field. Optional: no_help=True hides Django's help text (used where we show our own hints). #}
+<div class="field{% if field.errors %} field--error{% endif %}">
+    <label class="field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.errors %}{{ field.errors }}{% endif %}
+    {% if field.help_text and not no_help %}<span class="field__help">{{ field.help_text }}</span>{% endif %}
+</div>

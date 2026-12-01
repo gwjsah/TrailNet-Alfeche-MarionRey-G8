@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}Access Denied | TrailNet{% endblock %}
+{% block title %}Access denied | TrailNet{% endblock %}
+{% block shell_class %} shell--narrow{% endblock %}
 
 {% block content %}
-<div class="card auth-card">
+<section class="card empty">
+    <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-block"></use></svg></div>
     <h1>Access denied</h1>
-    <p class="muted">Your role ({{ user.role }}) can't open this page. Trail management is limited to Stewards and Administrators.</p>
-    <a href="{% url 'accounts:dashboard_redirect' %}" class="btn">Go to My Dashboard</a>
-</div>
+    <p class="text-muted">Your role ({{ user.role }}) can't open this page. Trail changes and moderation are for admins.</p>
+    <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn--primary">Go to my dashboard</a>
+</section>
 {% endblock %}

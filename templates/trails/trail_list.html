@@ -1,74 +1,96 @@
 {% extends 'base.html' %}
+{% load trail_ui %}
 
 {% block title %}Trails | TrailNet{% endblock %}
 
 {% block content %}
 <div class="page-head">
-    <h1>Trail Directory</h1>
+    <div>
+        <h1>Trail directory</h1>
+        <p class="text-muted">Cebu MTB trails with specs and transport guides.</p>
+    </div>
     {% if user.can_manage_trails %}
-        <a href="{% url 'trails:create' %}" class="btn">Add New Trail</a>
+        <a href="{% url 'trails:create' %}" class="btn btn--primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Add trail</a>
     {% endif %}
 </div>
 
-<form method="get" class="filters" role="search">
-    <div class="form-group">
-        <label for="q">Search</label>
-        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Trail name or location">
-    </div>
-    <div class="form-group">
-        <label for="difficulty">Difficulty</label>
-        <select id="difficulty" name="difficulty">
-            <option value="">All</option>
-            {% for value, label in difficulties %}
-                <option value="{{ value }}"{% if value == difficulty %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="form-group">
-        <label for="status">Status</label>
-        <select id="status" name="status">
-            <option value="">All</option>
-            {% for value, label in statuses %}
-                <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="actions">
-        <button type="submit" class="btn">Filter</button>
-        {% if filtered %}<a href="{% url 'trails:list' %}" class="muted">Clear</a>{% endif %}
-    </div>
-</form>
+<section class="filterbar" aria-label="Search and filter trails">
+    <form method="get" class="filterbar__row" role="search" data-filter-form>
+        <div class="field">
+            <label class="field__label" for="q">Search</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="Trail name or location">
+        </div>
+        <div class="field">
+            <label class="field__label" for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All statuses</option>
+                {% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="field__label" for="sort">Sort</label>
+            <select id="sort" data-sort>
+                <option value="name">Name (A-Z)</option>
+                <option value="km">Longest</option>
+                <option value="elev">Most climbing</option>
+            </select>
+        </div>
+        <div class="actions">
+            {% if difficulty %}<input type="hidden" name="difficulty" value="{{ difficulty }}">{% endif %}
+            <button type="submit" class="btn btn--primary">Apply</button>
+            {% if filtered %}<a href="{% url 'trails:list' %}" class="btn btn--ghost btn--sm">Clear</a>{% endif %}
+        </div>
+    </form>
+    <nav class="filterbar__chips" aria-label="Difficulty">
+        <a href="{% url 'trails:list' %}?q={{ q|urlencode }}&amp;status={{ status|urlencode }}" class="chip{% if not difficulty %} chip--active{% endif %}">All</a>
+        {% for value, label in difficulties %}
+            <a href="{% url 'trails:list' %}?q={{ q|urlencode }}&amp;status={{ status|urlencode }}&amp;difficulty={{ value|urlencode }}" class="chip{% if value == difficulty %} chip--active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+</section>
+
+<div class="trail-grid" data-skeleton hidden aria-hidden="true">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+</div>
 
 {% if trails %}
-    <ul class="trail-list">
+    <div class="trail-grid" data-trail-grid>
         {% for trail in trails %}
-            <li class="trail-row">
-                <div>
-                    <h2><a href="{{ trail.get_absolute_url }}">{{ trail.name }}</a></h2>
-                    <div class="trail-meta">
-                        <span>{{ trail.location_name }}</span>
-                        <span>{{ trail.length_km }} km</span>
-                        <span>{{ trail.elev_gain_m }} m gain</span>
-                    </div>
+            {% with avg=trail|avg_rating %}
+            <article class="trail-card" data-name="{{ trail.name }}" data-km="{{ trail.length_km }}" data-elev="{{ trail.elev_gain_m }}">
+                <div class="trail-card__badges">
+                    {% include 'partials/_difficulty_badge.html' with trail=trail %}
+                    {% include 'partials/_status_chip.html' with trail=trail %}
                 </div>
-                <div class="actions">
-                    <span class="badge badge-{{ trail.difficulty_css }}">{{ trail.difficulty_level }}</span>
-                    <span class="badge badge-{{ trail.status_css }}">{{ trail.status }}</span>
+                <div>
+                    <h2 class="trail-card__title"><a href="{{ trail.get_absolute_url }}">{{ trail.name }}</a></h2>
+                    <p class="trail-card__loc">{{ trail.location_name }}</p>
+                </div>
+                <dl class="stats stats--ruled">
+                    <div><dt class="stat__label">Distance</dt><dd class="stat__value">{{ trail.length_km }}<span class="stat__unit">km</span></dd></div>
+                    <div><dt class="stat__label">Climb</dt><dd class="stat__value">{{ trail.elev_gain_m }}<span class="stat__unit">m</span></dd></div>
+                    <div><dt class="stat__label">Rating</dt><dd class="stat__value{% if avg %} stat__value--accent{% endif %}">{% if avg %}{{ avg|floatformat:1 }}{% else %}&ndash;{% endif %}</dd></div>
+                </dl>
+                <div class="actions trail-card__actions">
+                    <a href="{{ trail.get_absolute_url }}" class="btn btn--secondary btn--sm">View guide</a>
                     {% if user.can_manage_trails %}
-                        <a href="{% url 'trails:update' trail.pk %}" class="btn btn-sm btn-secondary">Edit</a>
-                        <a href="{% url 'trails:delete' trail.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        <a href="{% url 'trails:update' trail.pk %}" class="btn btn--ghost btn--sm">Edit</a>
+                        <a href="{% url 'trails:delete' trail.pk %}" class="btn btn--danger btn--sm">Delete</a>
                     {% endif %}
                 </div>
-            </li>
+            </article>
+            {% endwith %}
         {% endfor %}
-    </ul>
+    </div>
 {% else %}
     <div class="card empty">
+        <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-trail"></use></svg></div>
         {% if filtered %}
-            No trails match your search. <a href="{% url 'trails:list' %}">Clear filters</a> to see all trails.
+            <p>No trails match your filters.</p>
+            <a href="{% url 'trails:list' %}" class="btn btn--secondary btn--sm">Clear filters</a>
         {% else %}
-            No trails yet.
-            {% if user.can_manage_trails %}<a href="{% url 'trails:create' %}">Add the first trail</a>.{% endif %}
+            <p>No trails in the directory yet.</p>
+            {% if user.can_manage_trails %}<a href="{% url 'trails:create' %}" class="btn btn--primary btn--sm">Add the first trail</a>{% endif %}
         {% endif %}
     </div>
 {% endif %}

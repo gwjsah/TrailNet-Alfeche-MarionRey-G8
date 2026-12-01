@@ -1,5 +1,5 @@
 <form method="post" action="{% url 'trails:hazard_status' h.pk %}" class="inline-form">
     {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
     <input type="hidden" name="status" value="{{ value }}">
-    <button type="submit" class="btn btn-sm btn-secondary">{{ label }}</button>
+    <button type="submit" class="btn btn--secondary btn--sm">{{ label }}</button>
 </form>

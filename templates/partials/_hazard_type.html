@@ -1,0 +1,10 @@
+{# Hazard type tag with icon. Usage: include with type='Fallen Tree' state='pending' (state optional) #}
+<span class="hazard-tag{% if state %} hazard-tag--{{ state }}{% endif %}">
+    <svg class="icon" aria-hidden="true">
+        {% if type == 'Fallen Tree' %}<use href="#i-tree"></use>
+        {% elif type == 'Mudslide/Erosion' %}<use href="#i-slide"></use>
+        {% elif type == 'Trail Obstruction' %}<use href="#i-block"></use>
+        {% else %}<use href="#i-fee"></use>{% endif %}
+    </svg>
+    {{ type }}
+</span>
