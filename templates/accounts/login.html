@@ -1,33 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Log In | TrailNet{% endblock %}
+{% block title %}Log in | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card auth-card">
-    <h1 style="margin-top: 0;">Log in to TrailNet</h1>
-    <p class="muted">Enter your username and password to continue.</p>
+<section class="auth">
+    <div class="auth__brand">
+        {% include 'partials/_contours.html' %}
+        <div>
+            <svg class="icon icon--lg" aria-hidden="true"><use href="#i-trail"></use></svg>
+            <h1 class="auth__title">Know the trail before you roll.</h1>
+            <p class="auth__lead">Trail status, rider reviews and hazard reports for Cebu's mountain bike trails.</p>
+        </div>
+        <dl class="stats auth__stats">
+            <div><dt class="stat__label">Pilot trails</dt><dd class="stat__value">3</dd></div>
+            <div><dt class="stat__label">Magdooc</dt><dd class="stat__value">Talisay</dd></div>
+            <div><dt class="stat__label">Tayad-Tayad</dt><dd class="stat__value">Busay</dd></div>
+        </dl>
+    </div>
 
-    <form method="post" novalidate>
-        {% csrf_token %}
-        {% if next %}
-            <input type="hidden" name="next" value="{{ next }}">
-        {% endif %}
-
-        {% for field in form %}
-            <div class="form-group">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                    {{ field.errors }}
-                {% endif %}
-            </div>
-        {% endfor %}
-
-        <button type="submit" class="btn btn-full">Log In</button>
-    </form>
-
-    <p class="muted" style="margin-top: 1.25rem; text-align: center;">
-        New to TrailNet? <a href="{% url 'accounts:register' %}">Create an account</a>
-    </p>
-</div>
+    <div class="auth__panel">
+        <h2>Log in</h2>
+        <p class="text-muted">Welcome back. Enter your details to continue.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            {% include 'partials/_form_fields.html' %}
+            <button type="submit" class="btn btn--primary btn--block">Log in</button>
+        </form>
+        <p class="text-muted auth__alt">New to TrailNet? <a href="{% url 'accounts:register' %}">Create an account</a></p>
+    </div>
+</section>
 {% endblock %}

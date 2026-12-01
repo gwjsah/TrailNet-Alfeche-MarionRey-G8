@@ -1,21 +1,77 @@
 {% extends 'base.html' %}
 
-{% block title %}My Profile | TrailNet{% endblock %}
+{% block title %}My profile | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card auth-card">
-    <h1 style="margin-top: 0;">{{ profile_user.full_name|default:profile_user.username }}</h1>
-    <p class="muted">@{{ profile_user.username }} &middot; {{ profile_user.role }}</p>
-
-    <dl class="specs" style="grid-template-columns: 1fr;">
-        <div><dt>Email</dt><dd style="font-size: 1rem;">{{ profile_user.email }}</dd></div>
-        <div><dt>MTB discipline</dt><dd style="font-size: 1rem;">{{ profile_user.mtb_discipline|default:"Not set" }}</dd></div>
-        <div><dt>Emergency contact</dt><dd style="font-size: 1rem;">{{ profile_user.emergency_contact|default:"Not set" }}</dd></div>
-    </dl>
-
-    <div class="actions">
-        <a href="{% url 'accounts:profile_edit' %}" class="btn">Edit Profile</a>
-        <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-secondary">Back to Dashboard</a>
+<section class="card profile">
+    <div class="profile__top">
+        <div class="profile__who">
+            <span class="avatar avatar--lg" aria-hidden="true">{{ profile_user.username|first|upper }}</span>
+            <div>
+                <h1 class="profile__name">{{ profile_user.full_name|default:profile_user.username }}</h1>
+                <div class="profile__meta">
+                    <span>@{{ profile_user.username }}</span>
+                    <span class="role-tag">{{ profile_user.role }}</span>
+                    {% if profile_user.mtb_discipline %}<span>{{ profile_user.mtb_discipline }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="actions">
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn--primary">Edit profile</a>
+            <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn--secondary">Dashboard</a>
+        </div>
     </div>
-</div>
+
+    <dl class="stats stats--ruled">
+        <div><dt class="stat__label">Trails reviewed</dt><dd class="stat__value">{{ profile_user.trail_reviews.count }}</dd></div>
+        <div><dt class="stat__label">Hazards reported</dt><dd class="stat__value">{{ profile_user.hazard_reports.count }}</dd></div>
+        <div><dt class="stat__label">Riding since</dt><dd class="stat__value">{{ profile_user.date_joined|date:"M Y" }}</dd></div>
+    </dl>
+</section>
+
+<section class="card">
+    <div class="tabs" role="tablist" data-tabs>
+        <button type="button" class="tabs__btn" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+        <button type="button" class="tabs__btn" role="tab" aria-selected="false" data-tab="reviews">Reviews</button>
+        <button type="button" class="tabs__btn" role="tab" aria-selected="false" data-tab="hazards">Hazard reports</button>
+    </div>
+
+    <div data-tab-panel="overview">
+        <dl class="details">
+            <div><dt class="text-label">Email</dt><dd class="details__value">{{ profile_user.email }}</dd></div>
+            <div><dt class="text-label">MTB discipline</dt><dd class="details__value">{{ profile_user.mtb_discipline|default:"Not set" }}</dd></div>
+            <div><dt class="text-label">Emergency contact</dt><dd class="details__value">{{ profile_user.emergency_contact|default:"Not set" }}</dd></div>
+        </dl>
+    </div>
+
+    <div data-tab-panel="reviews" hidden>
+        {% if profile_user.trail_reviews.all %}
+            <ul class="rows rows--padded">
+                {% for r in profile_user.trail_reviews.all %}
+                    <li class="rows__item">
+                        <div class="rows__body">
+                            <a href="{{ r.trail.get_absolute_url }}"><strong>{{ r.trail.name }}</strong></a>
+                            {% include 'partials/_stars.html' with rating=r.rating %}
+                            {% if r.review_text %}<p class="text-prose">{{ r.review_text }}</p>{% endif %}
+                            <p class="text-muted">{{ r.updated_at|timesince }} ago</p>
+                        </div>
+                        <a href="{% url 'trails:review_update' r.pk %}" class="btn btn--secondary btn--sm">Edit</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty"><p>No reviews yet.</p><a href="{% url 'trails:list' %}" class="btn btn--primary btn--sm">Browse trails</a></div>
+        {% endif %}
+    </div>
+
+    <div data-tab-panel="hazards" hidden>
+        {% if profile_user.hazard_reports.all %}
+            <ul class="rows rows--padded">
+                {% for h in profile_user.hazard_reports.all %}{% include 'trails/_hazard_row.html' with show_trail=True %}{% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty"><p>No hazard reports yet.</p></div>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

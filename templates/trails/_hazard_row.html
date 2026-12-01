@@ -1,26 +1,29 @@
-<li class="trail-row">
-    <div>
-        <strong>{{ h.hazard_type }}</strong>{% if show_trail %} on <a href="{{ h.trail.get_absolute_url }}">{{ h.trail.name }}</a>{% endif %}
-        <p style="margin: 0.25rem 0;" class="prose">{{ h.description }}</p>
-        <div class="trail-meta">
-            <span>{{ h.reported_by.username }}</span>
-            <span>{{ h.reported_at|date:"M j, Y" }}</span>
+{# One hazard report row. Context: h (report), optional show_trail. Riders edit/delete their own while Pending; admins change status. #}
+<li class="rows__item">
+    <div class="rows__body">
+        <div class="actions">
+            {% include 'partials/_hazard_type.html' with type=h.hazard_type state=h.status|lower %}
+            {% if h.status == 'Verified' %}<span class="trust trust--verified">Verified</span>
+            {% elif h.status == 'Pending' %}<span class="trust trust--unverified">Unverified</span>
+            {% else %}<span class="trust">{{ h.status }}</span>{% endif %}
+            {% if show_trail %}<a href="{{ h.trail.get_absolute_url }}#hazards">{{ h.trail.name }}</a>{% endif %}
         </div>
+        <p class="text-prose">{{ h.description }}</p>
+        <p class="text-muted">{{ h.reported_by.full_name|default:h.reported_by.username }} &middot; {{ h.reported_at|timesince }} ago</p>
     </div>
     <div class="actions">
-        <span class="badge badge-{{ h.status_css }}">{{ h.status }}</span>
         {% if user.can_manage_trails %}
             {% if h.status != 'Verified' %}{% include 'trails/_status_button.html' with value='Verified' label='Verify' %}{% endif %}
             {% if h.status != 'Resolved' %}{% include 'trails/_status_button.html' with value='Resolved' label='Resolve' %}{% endif %}
             {% if h.status != 'Dismissed' %}{% include 'trails/_status_button.html' with value='Dismissed' label='Dismiss' %}{% endif %}
         {% endif %}
         {% if h.reported_by_id == user.id and h.status == 'Pending' %}
-            <a href="{% url 'trails:hazard_update' h.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+            <a href="{% url 'trails:hazard_update' h.pk %}" class="btn btn--secondary btn--sm">Edit</a>
         {% endif %}
         {% if user.can_manage_trails or h.reported_by_id == user.id and h.status == 'Pending' %}
-            <form method="post" action="{% url 'trails:hazard_delete' h.pk %}" class="inline-form" onsubmit="return confirm('Delete this hazard report?')">
+            <form method="post" action="{% url 'trails:hazard_delete' h.pk %}" class="inline-form" data-confirm="Delete this hazard report?">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
-                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                <button type="submit" class="btn btn--danger btn--sm">Delete</button>
             </form>
         {% endif %}
     </div>

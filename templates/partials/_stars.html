@@ -1,0 +1,4 @@
+{# Read-only star display. Usage: include with rating=4 (floats ok). #}
+<span class="stars" role="img" aria-label="{{ rating|floatformat:1 }} out of 5 stars">
+    {% for n in "12345"|make_list %}<svg class="stars__star{% if forloop.counter <= rating %} stars__star--on{% endif %}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"></use></svg>{% endfor %}
+</span>

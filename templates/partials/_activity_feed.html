@@ -1,0 +1,19 @@
+{% load trail_ui %}
+{# Recent Activity feed #}
+{% activity_feed 10 as events %}
+<section class="card card--flush" aria-labelledby="feed-title">
+    <div class="section__head board__row">
+        <h2 id="feed-title">Recent Activity</h2>
+    </div>
+    {% if events %}
+        <ul class="rows">
+            {% for event in events %}{% include event.template %}{% endfor %}
+        </ul>
+    {% else %}
+        <div class="empty">
+            <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-message"></use></svg></div>
+            <p>No activity yet. Be the first to review a trail.</p>
+            <a href="{% url 'trails:list' %}" class="btn btn--primary btn--sm">Browse trails</a>
+        </div>
+    {% endif %}
+</section>

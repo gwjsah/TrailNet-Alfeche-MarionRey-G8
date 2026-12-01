@@ -1,34 +1,45 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Dashboard | TrailNet{% endblock %}
 
 {% block content %}
 <div class="page-head">
     <div>
-        <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
-        <p class="muted" style="margin: 0.25rem 0 0;">{{ user.role }}</p>
+        <h1>Hi, {{ user.full_name|default:user.username }}</h1>
+        <p class="text-muted">Trail operations for Cebu. <span class="role-tag">{{ user.role }}</span></p>
     </div>
-    <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Profile</a>
+    <div class="actions">
+        <a href="{% url 'trails:create' %}" class="btn btn--primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Add trail</a>
+        <a href="{% url 'trails:list' %}" class="btn btn--secondary">Manage trails</a>
+    </div>
 </div>
 
-<section>
-    <div class="page-head">
-        <h2 class="section-title" style="margin: 0;">Trail management</h2>
-        <div class="actions">
-            <a href="{% url 'trails:create' %}" class="btn">Add New Trail</a>
-            <a href="{% url 'trails:list' %}" class="btn btn-secondary">Manage Trails</a>
-        </div>
+{% if pending %}
+    <div class="admin-strip" role="status">
+        <span class="admin-strip__text">
+            <svg class="icon icon--lg" aria-hidden="true"><use href="#i-alert"></use></svg>
+            <span class="admin-strip__count">{{ pending|length }}</span>
+            Pending hazards need review
+        </span>
+        <a href="#review-queue" class="btn btn--secondary btn--sm">Review now</a>
     </div>
-</section>
+{% endif %}
 
-<section style="margin-top: 1rem;">
-    <h2 class="section-title">Pending hazard reports ({{ pending|length }})</h2>
+{% include 'accounts/_dashboard_core.html' %}
+
+<section class="card card--flush section" id="review-queue" aria-labelledby="queue-title">
+    <div class="section__head rows__item">
+        <h2 id="queue-title">Pending hazard reports ({{ pending|length }})</h2>
+    </div>
     {% if pending %}
-        <ul class="trail-list">
+        <ul class="rows">
             {% for h in pending %}{% include 'trails/_hazard_row.html' with show_trail=True %}{% endfor %}
         </ul>
     {% else %}
-        <div class="card empty">No pending hazard reports. Nothing to review.</div>
+        <div class="empty">
+            <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></div>
+            <p>All caught up. No pending hazard reports.</p>
+        </div>
     {% endif %}
 </section>
 {% endblock %}

@@ -1,0 +1,16 @@
+<li class="feed__item">
+    <a class="feed__link" href="{{ event.hazard.trail.get_absolute_url }}#hazards">
+        <span class="feed__icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></span>
+        <div class="feed__body">
+            <p class="feed__text"><strong>{{ event.hazard.reported_by.full_name|default:event.hazard.reported_by.username }}</strong> reported a {{ event.hazard.hazard_type }} on <strong>{{ event.hazard.trail.name }}</strong></p>
+            <div class="feed__meta">
+                {% if event.hazard.status == 'Verified' %}
+                    <span class="trust trust--verified">Verified</span>
+                {% else %}
+                    <span class="trust trust--unverified">Unverified</span>
+                {% endif %}
+                <span>{{ event.when|timesince }} ago</span>
+            </div>
+        </div>
+    </a>
+</li>

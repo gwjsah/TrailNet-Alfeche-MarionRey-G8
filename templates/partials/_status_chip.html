@@ -1,0 +1,9 @@
+{# Trail status chip: icon + label, never color alone. Usage: include with trail=trail #}
+<span class="status status--{{ trail.status_css }}">
+    <svg class="icon" aria-hidden="true">
+        {% if trail.status == 'Open' %}<use href="#i-check"></use>
+        {% elif trail.status == 'Maintenance' %}<use href="#i-wrench"></use>
+        {% else %}<use href="#i-x"></use>{% endif %}
+    </svg>
+    {{ trail.status }}
+</span>

@@ -1,53 +1,64 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Dashboard | TrailNet{% endblock %}
 
 {% block content %}
 <div class="page-head">
     <div>
-        <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
-        <p class="muted" style="margin: 0.25rem 0 0;">{{ user.role }}</p>
+        <h1>Hi, {{ user.full_name|default:user.username }}</h1>
+        <p class="text-muted">What's happening on the Cebu trails.</p>
     </div>
     <div class="actions">
-        <a href="{% url 'trails:list' %}" class="btn">Browse Trails</a>
-        <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">Profile</a>
+        <a href="{% url 'trails:list' %}" class="btn btn--primary">Browse trails</a>
+        <a href="{% url 'accounts:profile' %}" class="btn btn--secondary">Profile</a>
     </div>
 </div>
 
-<section>
-    <h2 class="section-title">My recent reviews</h2>
-    {% if reviews %}
-        <ul class="trail-list">
-            {% for r in reviews %}
-                <li class="trail-row">
-                    <div>
-                        <strong><a href="{{ r.trail.get_absolute_url }}">{{ r.trail.name }}</a></strong>
-                        <span class="muted">&middot; {{ r.rating }} / 5 &middot; {{ r.updated_at|date:"M j, Y" }}</span>
-                        {% if r.review_text %}<p class="prose" style="margin: 0.25rem 0 0;">{{ r.review_text|truncatechars:160 }}</p>{% endif %}
-                    </div>
-                    <div class="actions">
-                        <a href="{% url 'trails:review_update' r.pk %}" class="btn btn-sm btn-secondary">Edit</a>
-                        <form method="post" action="{% url 'trails:review_delete' r.pk %}" class="inline-form" onsubmit="return confirm('Delete your review?')">
-                            {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
-                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                        </form>
-                    </div>
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <div class="card empty">You haven't reviewed a trail yet. <a href="{% url 'trails:list' %}">Find a trail</a> you've ridden.</div>
-    {% endif %}
-</section>
+{% include 'accounts/_dashboard_core.html' %}
 
-<section style="margin-top: 2rem;">
-    <h2 class="section-title">My hazard reports</h2>
-    {% if hazards %}
-        <ul class="trail-list">
-            {% for h in hazards %}{% include 'trails/_hazard_row.html' with show_trail=True %}{% endfor %}
-        </ul>
-    {% else %}
-        <div class="card empty">No hazard reports yet. Open a trail to report a problem.</div>
-    {% endif %}
-</section>
+<div class="dash-grid section">
+    <section class="card card--flush" aria-labelledby="my-reviews-title">
+        <div class="section__head rows__item">
+            <h2 id="my-reviews-title">My recent reviews</h2>
+        </div>
+        {% if reviews %}
+            <ul class="rows">
+                {% for r in reviews %}
+                    <li class="rows__item">
+                        <div class="rows__body">
+                            <a href="{{ r.trail.get_absolute_url }}"><strong>{{ r.trail.name }}</strong></a>
+                            {% include 'partials/_stars.html' with rating=r.rating %}
+                            {% if r.review_text %}<p class="text-muted">{{ r.review_text|truncatechars:120 }}</p>{% endif %}
+                        </div>
+                        <div class="actions">
+                            <a href="{% url 'trails:review_update' r.pk %}" class="btn btn--secondary btn--sm">Edit</a>
+                            <form method="post" action="{% url 'trails:review_delete' r.pk %}" class="inline-form" data-confirm="Delete your review of {{ r.trail.name }}?">
+                                {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+                                <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty">
+                <p>You haven't reviewed a trail yet.</p>
+                <a href="{% url 'trails:list' %}" class="btn btn--primary btn--sm">Find a trail</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="card card--flush" aria-labelledby="my-hazards-title">
+        <div class="section__head rows__item">
+            <h2 id="my-hazards-title">My hazard reports</h2>
+        </div>
+        {% if hazards %}
+            <ul class="rows">
+                {% for h in hazards %}{% include 'trails/_hazard_row.html' with show_trail=True %}{% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty"><p>No hazard reports yet. Open a trail to report a problem.</p></div>
+        {% endif %}
+    </section>
+</div>
 {% endblock %}

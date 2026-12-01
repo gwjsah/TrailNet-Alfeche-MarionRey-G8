@@ -1,39 +1,52 @@
 {% extends 'base.html' %}
 
-{% block title %}Register | TrailNet{% endblock %}
+{% block title %}Sign up | TrailNet{% endblock %}
 
 {% block content %}
-<div class="card auth-card">
-    <h1 style="margin-top: 0;">Create your TrailNet account</h1>
-    <p class="muted">Discover Cebu trails, ride with your crew, and chase the podium.</p>
+<section class="auth">
+    <div class="auth__brand">
+        {% include 'partials/_contours.html' %}
+        <div>
+            <svg class="icon icon--lg" aria-hidden="true"><use href="#i-trail"></use></svg>
+            <h1 class="auth__title">Join the Cebu riding crew.</h1>
+            <p class="auth__lead">Rate the trails you ride and flag hazards so the next rider knows what to expect.</p>
+        </div>
+        <dl class="stats auth__stats">
+            <div><dt class="stat__label">Pilot trails</dt><dd class="stat__value">3</dd></div>
+            <div><dt class="stat__label">Star ratings</dt><dd class="stat__value">1-5</dd></div>
+            <div><dt class="stat__label">Hazard types</dt><dd class="stat__value">4</dd></div>
+        </dl>
+    </div>
 
-    <form method="post" novalidate>
-        {% csrf_token %}
+    <div class="auth__panel">
+        <h2>Create your account</h2>
+        <p class="text-muted">New accounts start as Rider.</p>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="toast toast--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
 
-        {% if form.non_field_errors %}
-            <div class="alert alert-error">
-                {{ form.non_field_errors }}
-            </div>
-        {% endif %}
+            {% include 'partials/_field.html' with field=form.username no_help=True %}
+            <ul class="hints" data-hints="username" data-for="{{ form.username.id_for_label }}" aria-label="Username requirements">
+                <li class="hints__item" data-rule="length">3 to 30 characters</li>
+                <li class="hints__item" data-rule="alnum">Letters and numbers only</li>
+            </ul>
 
-        {% for field in form %}
-            <div class="form-group">
-                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                {{ field }}
-                {% if field.errors %}
-                    {{ field.errors }}
-                {% endif %}
-                {% if field.help_text %}
-                    <span class="helptext">{{ field.help_text }}</span>
-                {% endif %}
-            </div>
-        {% endfor %}
+            {% include 'partials/_field.html' with field=form.full_name %}
+            {% include 'partials/_field.html' with field=form.email %}
 
-        <button type="submit" class="btn btn-full">Create Account</button>
-    </form>
+            {% include 'partials/_field.html' with field=form.password1 no_help=True %}
+            <ul class="hints" data-hints="password" data-for="{{ form.password1.id_for_label }}" aria-label="Password requirements">
+                <li class="hints__item" data-rule="length">At least 8 characters</li>
+                <li class="hints__item" data-rule="upper">An uppercase letter</li>
+                <li class="hints__item" data-rule="lower">A lowercase letter</li>
+                <li class="hints__item" data-rule="number">A number</li>
+                <li class="hints__item" data-rule="special">A special character</li>
+            </ul>
 
-    <p class="muted" style="margin-top: 1.25rem; text-align: center;">
-        Already have an account? <a href="{% url 'accounts:login' %}">Log in</a>
-    </p>
-</div>
+            {% include 'partials/_field.html' with field=form.password2 no_help=True %}
+            <button type="submit" class="btn btn--primary btn--block">Create account</button>
+        </form>
+        <p class="text-muted auth__alt">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+    </div>
+</section>
 {% endblock %}

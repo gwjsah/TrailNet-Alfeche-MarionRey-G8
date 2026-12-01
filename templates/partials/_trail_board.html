@@ -1,0 +1,34 @@
+{% load trail_ui %}
+{# Trail Status sign board #}
+{% trail_board as board %}
+<section class="card card--flush" aria-labelledby="board-title">
+    <div class="section__head board__row">
+        <h2 id="board-title">Trail Status</h2>
+        <a href="{% url 'trails:list' %}" class="btn btn--ghost btn--sm">All trails</a>
+    </div>
+    {% for row in board %}
+        <div class="board__row">
+            <a class="board__main" href="{{ row.trail.get_absolute_url }}">
+                <div>
+                    <h3 class="board__name">{{ row.trail.name }}</h3>
+                    <p class="board__meta">{{ row.trail.location_name }} &middot; updated {{ row.trail.updated_at|timesince }} ago</p>
+                </div>
+                {% include 'partials/_status_chip.html' with trail=row.trail %}
+            </a>
+            {% if row.pending or row.verified %}
+                <a class="board__hazards" href="{{ row.trail.get_absolute_url }}#hazards">
+                    {% for type in row.types %}{% include 'partials/_hazard_type.html' with type=type %}{% endfor %}
+                    {% if row.verified %}<span class="trust trust--verified">{{ row.verified }} verified</span>{% endif %}
+                    {% if row.pending %}<span class="trust trust--unverified">{{ row.pending }} unverified</span>{% endif %}
+                </a>
+            {% else %}
+                <p class="board__clear">No active hazards</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="empty">
+            <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-trail"></use></svg></div>
+            <p>No trails in the directory yet.</p>
+        </div>
+    {% endfor %}
+</section>

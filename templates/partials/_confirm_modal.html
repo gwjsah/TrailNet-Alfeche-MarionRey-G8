@@ -1,0 +1,11 @@
+{# Delete confirmation. Any <form data-confirm="Message"> opens this instead of submitting. #}
+<div class="modal-backdrop" data-modal hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+        <h2 id="modal-title">Are you sure?</h2>
+        <p class="text-muted" data-modal-message></p>
+        <div class="actions">
+            <button type="button" class="btn btn--secondary" data-modal-cancel>Cancel</button>
+            <button type="button" class="btn btn--danger" data-modal-accept>Delete</button>
+        </div>
+    </div>
+</div>
