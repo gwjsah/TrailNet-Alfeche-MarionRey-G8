@@ -40,11 +40,20 @@ class Trail(models.Model):
 
     @property
     def difficulty_css(self):
-        return {'Green': 'green', 'Blue': 'blue', 'Black Diamond': 'black', 'Double Black': 'double'}[self.difficulty_level]
+        return {
+            'Green': 'green',
+            'Blue': 'blue',
+            'Black Diamond': 'black',
+            'Double Black': 'double',
+        }.get(self.difficulty_level, '')
 
     @property
     def status_css(self):
-        return {'Open': 'open', 'Maintenance': 'maintenance', 'Temporarily Closed': 'closed'}[self.status]
+        return {
+            'Open': 'open',
+            'Maintenance': 'maintenance',
+            'Temporarily Closed': 'closed',
+        }.get(self.status, '')
 
     def get_absolute_url(self):
         return reverse('trails:detail', args=[self.pk])
@@ -94,7 +103,12 @@ class HazardReport(models.Model):
 
     @property
     def status_css(self):
-        return {'Pending': 'maintenance', 'Verified': 'closed', 'Resolved': 'open', 'Dismissed': 'black'}[self.status]
+        return {
+            'Pending': 'maintenance',
+            'Verified': 'closed',
+            'Resolved': 'open',
+            'Dismissed': 'black',
+        }.get(self.status, '')
 
     def __str__(self):
         return f'{self.hazard_type} on {self.trail} ({self.status})'

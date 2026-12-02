@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models import Avg, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -22,7 +22,7 @@ def trail_list(request):
     difficulty = request.GET.get('difficulty', '')
     status = request.GET.get('status', '')
 
-    trails = Trail.objects.all()
+    trails = Trail.objects.select_related('created_by').annotate(avg_rating=Avg('reviews__rating'))
     if q:
         trails = trails.filter(Q(name__icontains=q) | Q(location_name__icontains=q))
     if difficulty:
@@ -60,9 +60,10 @@ def trail_create(request):
     form = TrailForm(request.POST or None)
     if request.method == 'POST':
         if form.is_valid():
-            trail = form.save(commit=False)
-            trail.created_by = request.user
-            trail.save()
+            with transaction.atomic():
+                trail = form.save(commit=False)
+                trail.created_by = request.user
+                trail.save()
             messages.success(request, f'Trail "{trail.name}" was added.')
             return redirect(trail)
         messages.error(request, 'Please correct the errors below.')
@@ -75,7 +76,8 @@ def trail_update(request, pk):
     form = TrailForm(request.POST or None, instance=trail)
     if request.method == 'POST':
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, f'Trail "{trail.name}" was updated.')
             return redirect(trail)
         messages.error(request, 'Please correct the errors below.')
@@ -86,7 +88,8 @@ def trail_update(request, pk):
 def trail_delete(request, pk):
     trail = get_object_or_404(Trail, pk=pk)
     if request.method == 'POST':
-        trail.delete()
+        with transaction.atomic():
+            trail.delete()
         messages.success(request, f'Trail "{trail.name}" was deleted.')
         return redirect('trails:list')
     return render(request, 'trails/trail_confirm_delete.html', {'trail': trail})
@@ -119,7 +122,8 @@ def review_create(request, trail_pk):
             review = form.save(commit=False)
             review.trail, review.user = trail, request.user
             try:
-                review.save()
+                with transaction.atomic():
+                    review.save()
             except IntegrityError:
                 messages.error(request, 'You already reviewed this trail.')
                 return redirect(trail)
@@ -137,7 +141,8 @@ def review_update(request, pk):
     form = ReviewForm(request.POST or None, instance=review)
     if request.method == 'POST':
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, 'Your review was updated.')
             return redirect(review.trail)
         messages.error(request, 'Please correct the errors below.')
@@ -150,7 +155,8 @@ def review_delete(request, pk):
     review = get_object_or_404(TrailReview, pk=pk)
     if review.user != request.user and not request.user.can_manage_trails():
         return _denied(request)
-    review.delete()
+    with transaction.atomic():
+        review.delete()
     messages.success(request, 'Review deleted.')
     return _back(request, review.trail)
 
@@ -161,9 +167,10 @@ def hazard_create(request, trail_pk):
     form = HazardForm(request.POST or None)
     if request.method == 'POST':
         if form.is_valid():
-            report = form.save(commit=False)
-            report.trail, report.reported_by = trail, request.user
-            report.save()
+            with transaction.atomic():
+                report = form.save(commit=False)
+                report.trail, report.reported_by = trail, request.user
+                report.save()
             messages.success(request, 'Hazard report submitted. A steward will review it.')
             return redirect(trail)
         messages.error(request, 'Please correct the errors below.')
@@ -181,7 +188,8 @@ def hazard_update(request, pk):
     form = HazardForm(request.POST or None, instance=report)
     if request.method == 'POST':
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                form.save()
             messages.success(request, 'Hazard report updated.')
             return redirect(report.trail)
         messages.error(request, 'Please correct the errors below.')
@@ -198,7 +206,8 @@ def hazard_delete(request, pk):
         if report.status != HazardReport.Status.PENDING:
             messages.error(request, 'Only pending reports can be deleted.')
             return redirect(report.trail)
-    report.delete()
+    with transaction.atomic():
+        report.delete()
     messages.success(request, 'Hazard report deleted.')
     return _back(request, report.trail)
 
@@ -209,8 +218,9 @@ def hazard_status(request, pk):
     report = get_object_or_404(HazardReport, pk=pk)
     status = request.POST.get('status')
     if status in HazardReport.Status.values:
-        report.status = status
-        report.save(update_fields=['status'])
+        with transaction.atomic():
+            report.status = status
+            report.save(update_fields=['status'])
         messages.success(request, f'Report marked {status}.')
     else:
         messages.error(request, 'Invalid status.')

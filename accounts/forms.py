@@ -19,11 +19,44 @@ class RiderRegistrationForm(UserCreationForm):
         model = User
         fields = ('username', 'full_name', 'email', 'password1', 'password2')
 
+    def clean_username(self):
+        username = self.cleaned_data.get('username', '').strip()
+        if not re.fullmatch(r'[A-Za-z0-9]{3,30}', username):
+            raise forms.ValidationError(
+                'Username must be 3–30 letters or numbers only.'
+            )
+        return username
+
+    def clean_full_name(self):
+        full_name = self.cleaned_data.get('full_name', '').strip()
+        if not full_name:
+            raise forms.ValidationError('Full name cannot be blank.')
+        return full_name
+
     def clean_email(self):
         email = self.cleaned_data.get('email', '').strip().lower()
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('An account with this email already exists.')
         return email
+
+    def clean_password1(self):
+        password = self.cleaned_data.get('password1') or ''
+        missing = []
+        if len(password) < 8:
+            missing.append('8+ characters')
+        if not re.search(r'[A-Z]', password):
+            missing.append('an uppercase letter')
+        if not re.search(r'[a-z]', password):
+            missing.append('a lowercase letter')
+        if not re.search(r'\d', password):
+            missing.append('a number')
+        if not re.search(r'[^A-Za-z0-9]', password):
+            missing.append('a special character')
+        if missing:
+            raise forms.ValidationError(
+                f'Password must include {", ".join(missing)}.'
+            )
+        return password
 
     def save(self, commit=True):
         user = super().save(commit=False)
