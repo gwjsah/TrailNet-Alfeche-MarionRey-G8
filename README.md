@@ -48,6 +48,7 @@ pip install -r requirements.txt
    ```env
    SECRET_KEY=your-django-secret-key
    DEBUG=True
+   ALLOWED_HOSTS=localhost,127.0.0.1
    DB_NAME=postgres
    DB_USER=postgres.your-project-ref
    DB_PASSWORD=your-database-password
