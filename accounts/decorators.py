@@ -10,7 +10,9 @@ def role_required(*allowed_roles):
         @login_required
         @wraps(view_func)
         def _wrapped_view(request, *args, **kwargs):
-            if request.user.is_superuser or request.user.role in allowed_roles:
+            if (
+                request.user.is_superuser and request.user.ROLE_ADMIN in allowed_roles
+            ) or request.user.role in allowed_roles:
                 return view_func(request, *args, **kwargs)
             return render(request, 'accounts/access_denied.html', status=403)
 
