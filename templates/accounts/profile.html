@@ -6,7 +6,13 @@
 <section class="card profile">
     <div class="profile__top">
         <div class="profile__who">
-            <span class="avatar avatar--lg" aria-hidden="true">{{ profile_user.username|first|upper }}</span>
+            <span class="avatar avatar--lg" aria-hidden="true">
+                {% if profile_user.profile_photo %}
+                    <img src="{{ profile_user.profile_photo.url }}" alt="{{ profile_user.username }}">
+                {% else %}
+                    {{ profile_user.username|first|upper }}
+                {% endif %}
+            </span>
             <div>
                 <h1 class="profile__name">{{ profile_user.full_name|default:profile_user.username }}</h1>
                 <div class="profile__meta">
@@ -40,7 +46,9 @@
         <dl class="details">
             <div><dt class="text-label">Email</dt><dd class="details__value">{{ profile_user.email }}</dd></div>
             <div><dt class="text-label">MTB discipline</dt><dd class="details__value">{{ profile_user.mtb_discipline|default:"Not set" }}</dd></div>
+            <div><dt class="text-label">Contact number</dt><dd class="details__value">{{ profile_user.contact_number|default:"Not set" }}</dd></div>
             <div><dt class="text-label">Emergency contact</dt><dd class="details__value">{{ profile_user.emergency_contact|default:"Not set" }}</dd></div>
+            <div><dt class="text-label">Bike setup</dt><dd class="details__value">{{ profile_user.bike_setup|default:"Not set" }}</dd></div>
         </dl>
     </div>
 
