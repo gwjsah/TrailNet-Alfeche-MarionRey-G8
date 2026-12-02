@@ -64,6 +64,8 @@ def activity_feed(limit=10):
 @register.filter
 def avg_rating(trail):
     """Average star rating for a trail, or None when it has no reviews."""
+    if hasattr(trail, 'avg_rating'):
+        return trail.avg_rating
     return trail.reviews.aggregate(avg=Avg('rating'))['avg']
 
 

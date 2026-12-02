@@ -44,7 +44,13 @@
                     {% if user.is_authenticated %}
                         <div class="menu">
                             <button type="button" class="menu__trigger" data-menu-trigger aria-expanded="false" aria-haspopup="true">
-                                <span class="avatar avatar--sm" aria-hidden="true">{{ user.username|first|upper }}</span>
+                                <span class="avatar avatar--sm" aria-hidden="true">
+                                    {% if user.profile_photo %}
+                                        <img src="{{ user.profile_photo.url }}" alt="{{ user.username }}">
+                                    {% else %}
+                                        {{ user.username|first|upper }}
+                                    {% endif %}
+                                </span>
                                 {{ user.username }}
                                 <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
                             </button>

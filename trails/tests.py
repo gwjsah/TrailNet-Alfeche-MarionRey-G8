@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import HazardReport, Trail, TrailReview
@@ -234,3 +234,66 @@ class UiRenderTests(TestCase):
         self.assertContains(self.client.get(reverse('accounts:admin_dashboard')), 'Pending hazards need review')
         self.client.force_login(self.rider)
         self.assertNotContains(self.client.get(reverse('accounts:rider_dashboard')), 'Pending hazards need review')
+
+
+class HardeningTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.rider = User.objects.create_user('hrider', 'hr@x.com', 'S3cure-pass-99')
+        cls.steward = User.objects.create_user('hsteward', 'hst@x.com', 'S3cure-pass-99', role=User.ROLE_STEWARD)
+        cls.trail = Trail.objects.create(**{**TRAIL, 'name': 'Hardened Trail', 'created_by': cls.steward})
+        cls.review = TrailReview.objects.create(trail=cls.trail, user=cls.rider, rating=4, review_text='Solid')
+        cls.hazard = HazardReport.objects.create(
+            trail=cls.trail, reported_by=cls.rider, hazard_type='Fallen Tree', description='Tree down'
+        )
+
+    def test_invalid_trail_id_returns_404(self):
+        self.client.force_login(self.rider)
+        self.assertEqual(self.client.get(reverse('trails:detail', args=[999999])).status_code, 404)
+        self.client.force_login(self.steward)
+        self.assertEqual(self.client.get(reverse('trails:update', args=[999999])).status_code, 404)
+
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=['testserver'])
+    def test_custom_404_page_when_debug_false(self):
+        self.client.force_login(self.rider)
+        resp = self.client.get('/trails/999999/')
+        self.assertEqual(resp.status_code, 404)
+        self.assertContains(resp, '404 — Trail not found', status_code=404)
+
+    def test_trail_form_rejects_whitespace_only_and_out_of_range(self):
+        self.client.force_login(self.steward)
+        resp = self.client.post(reverse('trails:create'), {
+            **TRAIL,
+            'name': '   ',
+            'location_name': '   ',
+            'transport_guide': '   ',
+            'length_km': '999.00',
+            'elev_gain_m': 20000,
+        })
+        self.assertEqual(resp.status_code, 200)
+        errors = resp.context['form'].errors
+        for field in ('name', 'location_name', 'transport_guide', 'length_km', 'elev_gain_m'):
+            self.assertIn(field, errors)
+
+    def test_hazard_form_rejects_whitespace_only_description(self):
+        self.client.force_login(self.rider)
+        resp = self.client.post(reverse('trails:hazard_create', args=[self.trail.pk]), {
+            'hazard_type': 'Fallen Tree',
+            'description': '     ',
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('description', resp.context['form'].errors)
+
+    def test_delete_and_status_actions_require_post(self):
+        self.client.force_login(self.steward)
+        self.assertEqual(self.client.get(reverse('trails:review_delete', args=[self.review.pk])).status_code, 405)
+        self.assertEqual(self.client.get(reverse('trails:hazard_delete', args=[self.hazard.pk])).status_code, 405)
+        self.assertEqual(self.client.get(reverse('trails:hazard_status', args=[self.hazard.pk])).status_code, 405)
+
+    def test_trail_list_annotates_avg_rating(self):
+        self.client.force_login(self.rider)
+        resp = self.client.get(reverse('trails:list'))
+        self.assertEqual(resp.status_code, 200)
+        listed = resp.context['trails'][0]
+        self.assertTrue(hasattr(listed, 'avg_rating'))
+        self.assertEqual(listed.avg_rating, 4.0)
