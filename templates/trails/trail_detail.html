@@ -43,6 +43,7 @@
             <a href="{% url 'trails:review_create' trail.pk %}" class="btn btn--primary">Write a review</a>
         {% endif %}
         <a href="{% url 'trails:hazard_create' trail.pk %}" class="btn btn--secondary">Report a hazard</a>
+        <a href="{% url 'events:create' %}?trail={{ trail.pk }}" class="btn btn--secondary">Schedule a ride</a>
         <a href="{% url 'trails:list' %}" class="btn btn--ghost">Back to trails</a>
         {% if user.can_manage_trails %}
             <a href="{% url 'trails:update' trail.pk %}" class="btn btn--ghost">Edit trail</a>

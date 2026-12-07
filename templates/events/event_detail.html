@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} | TrailNet{% endblock %}
+
+{% block content %}
+<section class="card hero">
+    <div class="hero__top">
+        <div>
+            <h1>{{ event.title }}</h1>
+            <p class="hero__loc">
+                <a href="{% url 'trails:detail' event.trail.pk %}">{{ event.trail.name }}</a> ({{ event.trail.location_name }})
+                &middot; Organized by {{ event.creator.full_name|default:event.creator.username }}
+            </p>
+        </div>
+        <div class="hero__badges">
+            <span class="chip chip--{{ event.pace_css }}">{{ event.pace_level }}</span>
+            {% if my_rsvp %}
+                <span class="chip chip--{% if my_rsvp.status == 'Going' %}open{% elif my_rsvp.status == 'Maybe' %}maintenance{% else %}closed{% endif %}">
+                    RSVP: {{ my_rsvp.status }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <dl class="stats stats--ruled">
+        <div>
+            <dt class="stat__label">Meetup Time</dt>
+            <dd class="stat__value" style="font-size:1.1rem">{{ event.meeting_datetime|date:"M d, Y · g:i A" }}</dd>
+        </div>
+        <div>
+            <dt class="stat__label">Meeting Point</dt>
+            <dd class="stat__value" style="font-size:1.1rem">{{ event.meeting_point }}</dd>
+        </div>
+        <div>
+            <dt class="stat__label">Going</dt>
+            <dd class="stat__value stat__value--accent">{{ going_rsvps|length }}<span class="stat__unit">/{{ event.max_riders }}</span></dd>
+        </div>
+        <div>
+            <dt class="stat__label">Maybe</dt>
+            <dd class="stat__value">{{ maybe_rsvps|length }}</dd>
+        </div>
+    </dl>
+
+    <div class="actions hero__actions">
+        {% for val, label in rsvp_statuses %}
+            <form method="post" action="{% url 'events:rsvp' event.pk %}" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="{{ val }}">
+                <button type="submit" class="btn {% if my_rsvp and my_rsvp.status == val %}btn--primary{% else %}btn--secondary{% endif %}">
+                    {{ label }}
+                </button>
+            </form>
+        {% endfor %}
+        <a href="{% url 'events:list' %}" class="btn btn--ghost">Back to rides</a>
+        {% if can_manage_event %}
+            <a href="{% url 'events:update' event.pk %}" class="btn btn--ghost">Edit ride</a>
+            <a href="{% url 'events:delete' event.pk %}" class="btn btn--danger">Cancel ride</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="detail-grid">
+    <div class="detail-stack">
+        <section class="card card--flush" id="chat" aria-labelledby="chat-title">
+            <div class="section__head rows__item">
+                <h2 id="chat-title">
+                    <svg class="icon" aria-hidden="true"><use href="#i-message"></use></svg>
+                    Crew Chat
+                </h2>
+                {% if can_chat %}
+                    <span class="text-muted">Going &amp; Maybe riders</span>
+                {% endif %}
+            </div>
+
+            {% if can_chat %}
+                <div id="chat-feed" data-poll-url="{% url 'events:chat_messages' event.pk %}" style="max-height:360px;overflow-y:auto;">
+                    {% if chat_messages %}
+                        <ul class="rows" id="chat-list">
+                            {% for msg in chat_messages %}
+                                <li class="rows__item" data-msg-id="{{ msg.id }}">
+                                    <div class="rows__body">
+                                        <div style="display:flex;justify-content:space-between;gap:12px;">
+                                            <strong>{{ msg.sender.full_name|default:msg.sender.username }}</strong>
+                                            <span class="text-muted">{{ msg.sent_at|date:"M d, H:i" }}</span>
+                                        </div>
+                                        <p class="text-prose">{{ msg.message_text }}</p>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <ul class="rows" id="chat-list"></ul>
+                        <div class="empty" id="chat-empty"><p>No messages yet. Say hello to the crew!</p></div>
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{% url 'events:chat_post' event.pk %}" id="chat-form" class="rows__item" style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);">
+                    {% csrf_token %}
+                    {% include 'partials/_form_fields.html' with form=chat_form %}
+                    <div class="actions">
+                        <button type="submit" class="btn btn--primary btn--sm">Send message</button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="empty">
+                    <p>Crew chat is restricted to riders who RSVP <strong>Going</strong> or <strong>Maybe</strong>.</p>
+                    <p class="text-muted">Select Going or Maybe above to view and post messages.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <aside class="detail-stack">
+        <section class="card card--flush">
+            <div class="section__head rows__item"><h2>Attendees</h2></div>
+            <div class="rows__item">
+                <div class="rows__body">
+                    <p class="text-label">Going ({{ going_rsvps|length }})</p>
+                    {% if going_rsvps %}
+                        <p>{% for r in going_rsvps %}{{ r.user.full_name|default:r.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                    {% else %}
+                        <p class="text-muted">No one yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="rows__item">
+                <div class="rows__body">
+                    <p class="text-label">Maybe ({{ maybe_rsvps|length }})</p>
+                    {% if maybe_rsvps %}
+                        <p>{% for r in maybe_rsvps %}{{ r.user.full_name|default:r.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                    {% else %}
+                        <p class="text-muted">None.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if declined_rsvps %}
+                <div class="rows__item">
+                    <div class="rows__body">
+                        <p class="text-label">Declined ({{ declined_rsvps|length }})</p>
+                        <p class="text-muted">{% for r in declined_rsvps %}{{ r.user.full_name|default:r.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+    </aside>
+</div>
+
+{% if can_chat %}
+<script>
+(function() {
+    const feed = document.getElementById('chat-feed');
+    const list = document.getElementById('chat-list');
+    const empty = document.getElementById('chat-empty');
+    if (!feed || !list) return;
+
+    function lastId() {
+        const items = list.querySelectorAll('[data-msg-id]');
+        return items.length ? items[items.length - 1].getAttribute('data-msg-id') : '0';
+    }
+
+    function appendMsg(m) {
+        if (list.querySelector('[data-msg-id="' + m.id + '"]')) return;
+        if (empty) empty.remove();
+        const li = document.createElement('li');
+        li.className = 'rows__item';
+        li.setAttribute('data-msg-id', m.id);
+        const body = document.createElement('div');
+        body.className = 'rows__body';
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex;justify-content:space-between;gap:12px;';
+        const strong = document.createElement('strong');
+        strong.textContent = m.sender;
+        const time = document.createElement('span');
+        time.className = 'text-muted';
+        time.textContent = m.sent_at;
+        const p = document.createElement('p');
+        p.className = 'text-prose';
+        p.textContent = m.message_text;
+        head.append(strong, time);
+        body.append(head, p);
+        li.appendChild(body);
+        list.appendChild(li);
+        feed.scrollTop = feed.scrollHeight;
+    }
+
+    feed.scrollTop = feed.scrollHeight;
+
+    setInterval(async () => {
+        if (document.hidden) return;
+        try {
+            const res = await fetch(feed.dataset.pollUrl + '?after=' + lastId());
+            if (!res.ok) return;
+            const data = await res.json();
+            (data.messages || []).forEach(appendMsg);
+        } catch (e) {}
+    }, 5000);
+})();
+</script>
+{% endif %}
+{% endblock %}

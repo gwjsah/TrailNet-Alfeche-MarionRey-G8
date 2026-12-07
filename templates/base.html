@@ -26,6 +26,7 @@
                         <nav class="topbar__nav" aria-label="Primary">
                             <a href="{% url 'accounts:dashboard_redirect' %}" class="topbar__link{% if ns == 'accounts' and 'dashboard' in url_name %} topbar__link--active{% endif %}">Dashboard</a>
                             <a href="{% url 'trails:list' %}" class="topbar__link{% if ns == 'trails' %} topbar__link--active{% endif %}">Trails</a>
+                            <a href="{% url 'events:list' %}" class="topbar__link{% if ns == 'events' %} topbar__link--active{% endif %}">Rides</a>
                         </nav>
                     {% endwith %}
                 {% endif %}
@@ -90,6 +91,7 @@
                 </form>
                 <a href="{% url 'accounts:dashboard_redirect' %}" class="topbar__link">Dashboard</a>
                 <a href="{% url 'trails:list' %}" class="topbar__link">Trails</a>
+                <a href="{% url 'events:list' %}" class="topbar__link">Rides</a>
                 <a href="{% url 'accounts:profile' %}" class="topbar__link">Profile</a>
             </div>
         {% endif %}
@@ -114,6 +116,7 @@
             <nav class="tabbar" aria-label="Mobile">
                 <a href="{% url 'accounts:dashboard_redirect' %}" class="tabbar__item{% if ns == 'accounts' and 'dashboard' in url_name %} tabbar__item--active{% endif %}"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-home"></use></svg>Home</a>
                 <a href="{% url 'trails:list' %}" class="tabbar__item{% if ns == 'trails' %} tabbar__item--active{% endif %}"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-trail"></use></svg>Trails</a>
+                <a href="{% url 'events:list' %}" class="tabbar__item{% if ns == 'events' %} tabbar__item--active{% endif %}"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-message"></use></svg>Rides</a>
                 <a href="{% url 'accounts:profile' %}" class="tabbar__item{% if ns == 'accounts' and 'profile' in url_name %} tabbar__item--active{% endif %}"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"></use></svg>You</a>
             </nav>
         {% endwith %}

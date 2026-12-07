@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel {{ event.title }} | TrailNet{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h1>Cancel Ride Event</h1>
+    <p>Are you sure you want to cancel <strong>{{ event.title }}</strong> on {{ event.trail.name }}?</p>
+    <form method="post" class="actions" style="margin-top:16px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--danger">Yes, cancel ride</button>
+        <a href="{% url 'events:detail' event.pk %}" class="btn btn--ghost">Keep ride</a>
+    </form>
+</section>
+{% endblock %}
