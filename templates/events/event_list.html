@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Ride Events | TrailNet{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <h1>Ride Events</h1>
+        <p class="text-muted">Join a Cebu crew outing or schedule a ride on any trail.</p>
+    </div>
+    <a href="{% url 'events:create' %}" class="btn btn--primary">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+        Schedule a ride
+    </a>
+</section>
+
+<form method="get" class="card filter-bar">
+    <div class="filter-bar__fields">
+        <div class="field">
+            <label for="f-when">When</label>
+            <select id="f-when" name="when">
+                <option value="upcoming" {% if selected_when == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                <option value="past" {% if selected_when == 'past' %}selected{% endif %}>Past</option>
+                <option value="all" {% if selected_when == 'all' %}selected{% endif %}>All</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="f-trail">Trail</label>
+            <select id="f-trail" name="trail">
+                <option value="">All trails</option>
+                {% for t in trails %}
+                    <option value="{{ t.pk }}" {% if selected_trail == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="f-pace">Pace</label>
+            <select id="f-pace" name="pace">
+                <option value="">All paces</option>
+                {% for val, label in pace_choices %}
+                    <option value="{{ val }}" {% if selected_pace == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="actions">
+        <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+        <a href="{% url 'events:list' %}" class="btn btn--ghost btn--sm">Reset</a>
+    </div>
+</form>
+
+{% if events %}
+    <div class="card card--flush">
+        <ul class="rows">
+            {% for ev in events %}
+                <li class="rows__item">
+                    <div class="rows__body">
+                        <div class="hero__badges">
+                            <span class="chip chip--{{ ev.pace_css }}">{{ ev.pace_level }}</span>
+                            {% if ev.my_rsvp %}
+                                <span class="chip chip--{% if ev.my_rsvp == 'Going' %}open{% elif ev.my_rsvp == 'Maybe' %}maintenance{% else %}closed{% endif %}">
+                                    You: {{ ev.my_rsvp }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        <h3><a href="{% url 'events:detail' ev.pk %}">{{ ev.title }}</a></h3>
+                        <p class="text-muted">
+                            <a href="{% url 'trails:detail' ev.trail.pk %}">{{ ev.trail.name }}</a>
+                            &middot; {{ ev.meeting_datetime|date:"M d, Y · g:i A" }}
+                            &middot; Meet at {{ ev.meeting_point }}
+                        </p>
+                        <p class="text-muted">
+                            {{ ev.going_count }}/{{ ev.max_riders }} Going
+                            {% if ev.maybe_count %}&middot; {{ ev.maybe_count }} Maybe{% endif %}
+                            &middot; Organized by {{ ev.creator.full_name|default:ev.creator.username }}
+                        </p>
+                    </div>
+                    <div class="actions">
+                        <a href="{% url 'events:detail' ev.pk %}" class="btn btn--secondary btn--sm">View ride</a>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% else %}
+    <div class="card empty">
+        <p>No ride events match your filters.</p>
+        <a href="{% url 'events:create' %}" class="btn btn--primary">Schedule the first ride</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('trails/', include('trails.urls')),
+    path('events/', include('events.urls')),
     path('', RedirectView.as_view(pattern_name='accounts:login', permanent=False)),
 ]
 
