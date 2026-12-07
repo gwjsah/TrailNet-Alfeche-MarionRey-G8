@@ -214,6 +214,30 @@
 .review__who { display: flex; align-items: center; gap: var(--space-3); }
 .review__name { font-weight: 700; font-size: var(--text-sm); }
 
+/* --- Landing page --- */
+.landing-hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-6) 0 var(--space-8);
+}
+.landing-hero__title {
+    margin: var(--space-4) 0;
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+}
+.landing-hero__accent { color: var(--accent); }
+.landing-hero__lead { max-width: 44ch; margin-bottom: var(--space-5); color: var(--text-secondary); }
+.landing-snapshot__name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; text-transform: uppercase; color: var(--text-primary); }
+.landing-snapshot__name:hover { color: var(--accent); text-decoration: none; }
+.landing-stats { margin-bottom: var(--space-8); }
+
+@media (max-width: 900px) {
+    .landing-hero { grid-template-columns: 1fr; gap: var(--space-6); padding-top: var(--space-2); }
+}
+
 /* --- Form pages --- */
 .form-head {
     margin-bottom: var(--space-6);

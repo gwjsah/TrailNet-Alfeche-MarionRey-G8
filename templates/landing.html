@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load trail_ui %}
+
+{% block title %}TrailNet — Cebu MTB Trail Intelligence{% endblock %}
+
+{% block content %}
+<section class="landing-hero">
+    <div class="landing-hero__copy">
+        <span class="role-tag">Cebu MTB Network</span>
+        <h1 class="landing-hero__title">
+            Ride Cebu.<br>
+            <span class="landing-hero__accent">Know the trail.</span>
+        </h1>
+        <p class="landing-hero__lead">
+            Verified trail conditions, habal-habal and shuttle staging guides, community reviews, and crew ride coordination for Cebu mountain bikers.
+        </p>
+        <div class="actions">
+            <a href="{% url 'trails:list' %}" class="btn btn--primary">Browse trails</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn--secondary">Create account</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn--ghost">Log in</a>
+        </div>
+    </div>
+
+    <aside class="card card--flush landing-snapshot" aria-label="Live Cebu trail snapshot">
+        <div class="section__head rows__item">
+            <span class="text-label">Trail status snapshot</span>
+            <span class="trust trust--verified">Live DB</span>
+        </div>
+        {% if trails %}
+            <ul class="rows">
+                {% for trail in trails|slice:":3" %}
+                    <li class="rows__item">
+                        <div class="rows__body">
+                            <a href="{{ trail.get_absolute_url }}" class="landing-snapshot__name">{{ trail.name }}</a>
+                            <div class="text-muted">{{ trail.location_name }} &middot; {{ trail.length_km }} km &middot; {{ trail.elev_gain_m }} m</div>
+                        </div>
+                        {% include 'partials/_status_chip.html' with trail=trail %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty"><p>No trails seeded yet.</p></div>
+        {% endif %}
+    </aside>
+</section>
+
+<dl class="stats stats--ruled landing-stats" aria-label="TrailNet network metrics">
+    <div><dt class="stat__label">Pilot trails</dt><dd class="stat__value stat__value--accent">{{ trail_count }}</dd></div>
+    <div><dt class="stat__label">Rider reviews</dt><dd class="stat__value">{{ review_count }}</dd></div>
+    <div><dt class="stat__label">Upcoming rides</dt><dd class="stat__value">{{ upcoming_rides }}</dd></div>
+    <div><dt class="stat__label">Active hazards</dt><dd class="stat__value">{{ active_hazards }}</dd></div>
+</dl>
+
+<section class="section" aria-labelledby="pilot-trails-title">
+    <div class="page-head">
+        <div>
+            <h2 id="pilot-trails-title">Cebu pilot trails</h2>
+            <p class="text-muted">Publicly browsable specs, transport instructions, and rider condition reports.</p>
+        </div>
+        <a href="{% url 'trails:list' %}" class="btn btn--secondary btn--sm">View all trails</a>
+    </div>
+
+    {% if trails %}
+        <div class="trail-grid">
+            {% for trail in trails %}
+                {% with avg=trail|avg_rating %}
+                <article class="trail-card">
+                    <div class="trail-card__badges">
+                        {% include 'partials/_difficulty_badge.html' with trail=trail %}
+                        {% include 'partials/_status_chip.html' with trail=trail %}
+                    </div>
+                    <div>
+                        <h3 class="trail-card__title"><a href="{{ trail.get_absolute_url }}">{{ trail.name }}</a></h3>
+                        <p class="trail-card__loc">{{ trail.location_name }}</p>
+                    </div>
+                    <dl class="stats stats--ruled">
+                        <div><dt class="stat__label">Distance</dt><dd class="stat__value">{{ trail.length_km }}<span class="stat__unit">km</span></dd></div>
+                        <div><dt class="stat__label">Climb</dt><dd class="stat__value">{{ trail.elev_gain_m }}<span class="stat__unit">m</span></dd></div>
+                        <div><dt class="stat__label">Rating</dt><dd class="stat__value{% if avg %} stat__value--accent{% endif %}">{% if avg %}{{ avg|floatformat:1 }}{% else %}&ndash;{% endif %}</dd></div>
+                    </dl>
+                    <div class="actions trail-card__actions">
+                        <a href="{{ trail.get_absolute_url }}" class="btn btn--secondary btn--sm">View guide</a>
+                    </div>
+                </article>
+                {% endwith %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

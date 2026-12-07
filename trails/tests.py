@@ -18,8 +18,16 @@ class TrailTests(TestCase):
         cls.steward = User.objects.create_user('steward', 'st@x.com', 'pw', role=User.ROLE_STEWARD)
         cls.trail = Trail.objects.create(**{**TRAIL, 'name': 'Existing'})
 
-    def test_anonymous_redirected_to_login(self):
-        self.assertEqual(self.client.get(reverse('trails:list')).status_code, 302)
+    def test_public_landing_and_trails_while_writes_require_login(self):
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('trails:list')).status_code, 200)
+        self.assertEqual(self.client.get(self.trail.get_absolute_url()).status_code, 200)
+        self.assertEqual(self.client.get(reverse('trails:create')).status_code, 302)
+        self.assertEqual(self.client.get(reverse('trails:review_create', args=[self.trail.pk])).status_code, 302)
+
+    def test_authenticated_home_redirects_to_dashboard(self):
+        self.client.force_login(self.rider)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 302)
 
     def test_rider_can_browse_but_not_manage(self):
         self.client.force_login(self.rider)
