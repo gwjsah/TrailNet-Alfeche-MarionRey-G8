@@ -1,18 +1,14 @@
 /* ==========================================================================
-   TrailNet design tokens: the "paint cans" every other file draws from.
-   Dark-first, like a bike-computer screen at night. Depth comes from
-   surface lightness (surface-0 -> surface-3), not heavy shadows.
-
-   ACCENT: emerald. #34d399 (accent-400) reads about 9.7:1 on surface-1 and
-   dark text on it about 8:1, so it passes WCAG AA for text, UI and focus.
-   It is vivid on dark where a forest green would turn to mud. Used like a
-   headlight: primary buttons, active nav, focus rings, key stats.
+   TrailNet design tokens — Technical Precision Instrument
+   Dark obsidian surfaces with 1px hairlines, sharp minimal radii, condensed
+   uppercase display type, and monospaced telemetry. Keeps TrailNet's emerald
+   accent (#34d399) for high-contrast WCAG AA readability on dark surfaces.
    ========================================================================== */
 
 :root {
     color-scheme: dark;
 
-    /* Accent scale (emerald) */
+    /* Accent scale (TrailNet emerald — preserved) */
     --accent-50: #ecfdf5;
     --accent-100: #d1fae5;
     --accent-200: #a7f3d0;
@@ -28,53 +24,56 @@
     --accent: var(--accent-400);
     --accent-hover: var(--accent-300);
     --accent-active: var(--accent-500);
-    --accent-on: var(--accent-950);            /* text on an accent fill */
-    --accent-tint: rgba(52, 211, 153, 0.12);
-    --accent-border: rgba(52, 211, 153, 0.34);
+    --accent-on: var(--accent-950);            /* dark text on emerald fill */
+    --accent-tint: rgba(52, 211, 153, 0.11);
+    --accent-border: rgba(52, 211, 153, 0.36);
     --focus-ring: var(--accent-300);
 
-    /* Surface levels: higher number = lighter = closer to the viewer */
-    --surface-0: #0e1013;   /* page */
-    --surface-1: #15181d;   /* cards */
-    --surface-2: #1c2026;   /* inputs, hovered rows, nested blocks */
-    --surface-3: #252a32;   /* pressed / selected */
+    /* Surfaces: obsidian dark stepped with 1px hairlines */
+    --surface-0: #090b0c;   /* page canvas */
+    --surface-1: #0f1214;   /* primary panels / cards */
+    --surface-2: #15191c;   /* inputs, hovered rows, secondary buttons */
+    --surface-3: #1d2227;   /* active / pressed */
 
-    --border-subtle: #22262d;
-    --border-default: #2e333c;
-    --border-strong: #454c58;
+    --border-subtle: #1e2328;
+    --border-default: #2b323a;
+    --border-strong: #46505b;
 
     /* Text */
-    --text-primary: #e9edf2;
-    --text-secondary: #aab2bf;
-    --text-muted: #8a93a1;   /* 5.3:1 on surface-1 */
+    --text-primary: #eef2f5;
+    --text-secondary: #a2acb8;
+    --text-muted: #7f8a96;   /* >= 5.0:1 on surface-1 */
 
-    /* Difficulty colors live ONLY inside the shape badges (see components.css) */
+    /* Difficulty colors live ONLY inside shape badges */
     --diff-green: #7bd88f;
     --diff-blue: #5aa2fb;
-    --diff-black-fill: #05060a;
-    --diff-black-stroke: #e9edf2;
+    --diff-black-fill: #050608;
+    --diff-black-stroke: #eef2f5;
 
     /* Status + feedback */
     --ok: var(--accent-400);
-    --ok-tint: rgba(52, 211, 153, 0.12);
+    --ok-tint: rgba(52, 211, 153, 0.11);
     --warn: #fbbf24;
-    --warn-tint: rgba(251, 191, 36, 0.12);
+    --warn-tint: rgba(251, 191, 36, 0.11);
     --danger: #f87171;
-    --danger-tint: rgba(248, 113, 113, 0.12);
+    --danger-tint: rgba(248, 113, 113, 0.11);
     --info: #7cb5ff;
-    --info-tint: rgba(124, 181, 255, 0.12);
+    --info-tint: rgba(124, 181, 255, 0.11);
     --star: #f5b73d;
 
-    /* Type */
+    /* Typography: condensed uppercase display + geometric sans + mono telemetry */
+    --font-display: "Barlow Condensed", "Arial Narrow", "Impact", sans-serif;
     --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
-    --text-xs: 0.75rem;
+    --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+
+    --text-xs: 0.72rem;
     --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: 1.125rem;
+    --text-base: 0.96875rem;
+    --text-lg: 1.15rem;
     --text-xl: 1.5rem;
-    --text-2xl: clamp(1.6rem, 3vw, 2.1rem);
-    --text-stat: clamp(1.5rem, 2.4vw, 1.9rem);   /* head-unit numerals */
+    --text-2xl: clamp(1.85rem, 3.2vw, 2.55rem);
+    --text-display: clamp(2.4rem, 4.6vw, 3.6rem);
+    --text-stat: clamp(1.45rem, 2.4vw, 1.95rem);
 
     /* Spacing rhythm (4px base) */
     --space-1: 0.25rem;
@@ -86,20 +85,20 @@
     --space-8: 2rem;
     --space-10: 2.5rem;
 
-    /* Radius */
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-pill: 999px;
+    /* Sharp technical radii (matching Slipstream / Stratum) */
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 3px;
+    --radius-pill: 2px;
 
-    /* Elevation: only floating layers get a shadow */
-    --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55);
+    /* Elevation: floating layers only */
+    --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.65);
 
     /* Layers + motion */
     --z-sticky: 20;
     --z-dropdown: 30;
     --z-modal: 50;
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --duration-fast: 150ms;
-    --duration-base: 240ms;
+    --duration-fast: 140ms;
+    --duration-base: 220ms;
 }
