@@ -6,7 +6,7 @@ backed by PostgreSQL (Supabase).
 
 ## Deployment
 
-- **Live URL:** Pending Render deployment (will be updated once deployed from `main`)
+- **Live URL:** https://trailnet-alfeche-marionrey-g8.onrender.com/
 - **Repository:** https://github.com/gwjsah/TrailNet-Alfeche-MarionRey-G8
 
 ### Test accounts per role
