@@ -24,15 +24,17 @@
                     <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-trail"></use></svg></span>
                     TrailNet
                 </a>
-                {% if user.is_authenticated %}
-                    {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
-                        <nav class="topbar__nav" aria-label="Primary">
+                {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+                    <nav class="topbar__nav" aria-label="Primary">
+                        {% if user.is_authenticated %}
                             <a href="{% url 'accounts:dashboard_redirect' %}" class="topbar__link{% if ns == 'accounts' and 'dashboard' in url_name %} topbar__link--active{% endif %}">Dashboard</a>
                             <a href="{% url 'trails:list' %}" class="topbar__link{% if ns == 'trails' %} topbar__link--active{% endif %}">Trails</a>
                             <a href="{% url 'events:list' %}" class="topbar__link{% if ns == 'events' %} topbar__link--active{% endif %}">Rides</a>
-                        </nav>
-                    {% endwith %}
-                {% endif %}
+                        {% else %}
+                            <a href="{% url 'trails:list' %}" class="topbar__link{% if ns == 'trails' %} topbar__link--active{% endif %}">Trails</a>
+                        {% endif %}
+                    </nav>
+                {% endwith %}
             </div>
 
             {% if user.is_authenticated %}

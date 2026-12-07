@@ -4,10 +4,12 @@ from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db.models import Avg, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
+from events.models import RideEvent
 
 from .forms import HazardForm, ReviewForm, TrailForm
 from .models import HazardReport, Trail, TrailReview
@@ -16,7 +18,23 @@ User = get_user_model()
 manager_required = role_required(User.ROLE_STEWARD, User.ROLE_ADMIN)
 
 
-@login_required
+def home(request):
+    """Public landing page for visitors; authenticated users go straight to dashboard."""
+    if request.user.is_authenticated:
+        return redirect('accounts:dashboard_redirect')
+
+    trails = Trail.objects.annotate(avg_rating=Avg('reviews__rating')).order_by('name')[:6]
+    return render(request, 'landing.html', {
+        'trails': trails,
+        'trail_count': Trail.objects.count(),
+        'review_count': TrailReview.objects.count(),
+        'upcoming_rides': RideEvent.objects.filter(meeting_datetime__gte=timezone.now()).count(),
+        'active_hazards': HazardReport.objects.filter(
+            status__in=[HazardReport.Status.PENDING, HazardReport.Status.VERIFIED]
+        ).count(),
+    })
+
+
 def trail_list(request):
     q = request.GET.get('q', '').strip()
     difficulty = request.GET.get('difficulty', '')
@@ -41,15 +59,15 @@ def trail_list(request):
     })
 
 
-@login_required
 def trail_detail(request, pk):
     trail = get_object_or_404(Trail, pk=pk)
     reviews = trail.reviews.select_related('user')
+    my_review = reviews.filter(user=request.user).first() if request.user.is_authenticated else None
     return render(request, 'trails/trail_detail.html', {
         'trail': trail,
         'reviews': reviews,
         'avg_rating': reviews.aggregate(avg=Avg('rating'))['avg'],
-        'my_review': reviews.filter(user=request.user).first(),
+        'my_review': my_review,
         'hazards': trail.hazard_reports.exclude(status=HazardReport.Status.DISMISSED).select_related('reported_by')[:10],
         'status_choices': HazardReport.Status.choices,
     })
