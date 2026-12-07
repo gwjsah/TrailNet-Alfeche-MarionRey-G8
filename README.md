@@ -1,7 +1,35 @@
 # TrailNet
 
 TrailNet is a Django web app for mountain bikers in Cebu. It is a trail directory with
-transport guides, rider reviews, and community hazard reporting, backed by PostgreSQL (Supabase).
+transport guides, rider reviews, community hazard reporting, and ride event coordination,
+backed by PostgreSQL (Supabase).
+
+## Deployment
+
+- **Live URL:** Pending Render deployment (will be updated once deployed from `main`)
+- **Repository:** https://github.com/gwjsah/TrailNet-Alfeche-MarionRey-G8
+
+### Test accounts per role
+
+| Role | Username | Password |
+|---|---|---|
+| Rider | `demo_rider` | `TrailRider1!` |
+| Steward | `demo_steward` | `TrailSteward1!` |
+| Administrator | `demo_admin` | `TrailAdmin1!` |
+
+### Deployment steps (Render + Supabase)
+
+1. Provision a PostgreSQL database on **Supabase** and copy the **Session pooler** connection details (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`).
+2. Create a new **Web Service** on **Render** connected to this GitHub repository (`main` branch).
+3. Set the **Build Command** to `./build.sh` (runs `pip install -r requirements.txt`, `python manage.py collectstatic --noinput`, and `python manage.py migrate`).
+4. Set the **Start Command** to `gunicorn config.wsgi:application`.
+5. Configure environment variables on Render:
+   - `SECRET_KEY` (generated secret key)
+   - `DEBUG=False`
+   - `ALLOWED_HOSTS=<your-service>.onrender.com`
+   - `CSRF_TRUSTED_ORIGINS=https://<your-service>.onrender.com`
+   - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (Supabase credentials)
+6. Deploy from `main` and run `python manage.py seed_demo` (or via Render shell) to populate pilot trails, test accounts, and sample data.
 
 ## Core feature: Trail Directory, Reviews and Hazard Reporting
 
