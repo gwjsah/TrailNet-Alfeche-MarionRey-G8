@@ -335,9 +335,8 @@
 .avatar--lg { width: 72px; height: 72px; font-size: var(--text-xl); border-width: 2px; }
 
 /* --- Tabs --- */
-.tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-5); border-bottom: 1px solid var(--border-subtle); overflow-x: auto; }
+.tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-5); border-bottom: 1px solid var(--border-subtle); overflow-x: auto; overflow-y: hidden; }
 .tabs__btn {
-    margin-bottom: -1px;
     padding: var(--space-3) var(--space-4);
     border: 0; border-bottom: 2px solid transparent;
     background: none; color: var(--text-secondary);
@@ -410,6 +409,7 @@
 
 /* --- Empty state + skeleton --- */
 .empty { padding: var(--space-8) var(--space-5); text-align: center; color: var(--text-secondary); }
+.empty .actions { justify-content: center; }
 .empty__icon {
     width: 44px; height: 44px;
     margin: 0 auto var(--space-3);

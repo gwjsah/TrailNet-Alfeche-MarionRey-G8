@@ -1,21 +1,21 @@
 {% extends 'base.html' %}
 
 {% block title %}{% if is_edit %}Edit {{ event.title }}{% else %}Schedule a Ride{% endif %} | TrailNet{% endblock %}
+{% block shell_class %} shell--narrow{% endblock %}
 
 {% block content %}
-<section class="page-head">
-    <div>
+<section class="card">
+    <div class="form-head">
         <h1>{% if is_edit %}Edit Ride Event{% else %}Schedule a Ride{% endif %}</h1>
         <p class="text-muted">Meetup time must be at least 2 hours from now. You will be marked as Going automatically.</p>
     </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include 'partials/_form_fields.html' %}
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">{% if is_edit %}Save changes{% else %}Create ride event{% endif %}</button>
+            <a href="{% if is_edit %}{% url 'events:detail' event.pk %}{% else %}{% url 'events:list' %}{% endif %}" class="btn btn--secondary">Cancel</a>
+        </div>
+    </form>
 </section>
-
-<form method="post" class="card form-card">
-    {% csrf_token %}
-    {% include 'partials/_form_fields.html' %}
-    <div class="actions">
-        <button type="submit" class="btn btn--primary">{% if is_edit %}Save changes{% else %}Create ride event{% endif %}</button>
-        <a href="{% if is_edit %}{% url 'events:detail' event.pk %}{% else %}{% url 'events:list' %}{% endif %}" class="btn btn--ghost">Cancel</a>
-    </div>
-</form>
 {% endblock %}
