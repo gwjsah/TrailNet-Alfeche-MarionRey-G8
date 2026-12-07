@@ -5,11 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="dark">
     <title>{% block title %}TrailNet{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/components.css' %}?v=2">
-    <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
-    <script type="module" src="{% static 'js/app.js' %}?v=2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=7">
+    <script type="module" src="{% static 'js/app.js' %}?v=4"></script>
 </head>
 <body>
     {% include 'partials/_icons.html' %}
@@ -21,15 +24,17 @@
                     <span class="brand__mark"><svg class="icon" aria-hidden="true"><use href="#i-trail"></use></svg></span>
                     TrailNet
                 </a>
-                {% if user.is_authenticated %}
-                    {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
-                        <nav class="topbar__nav" aria-label="Primary">
+                {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
+                    <nav class="topbar__nav" aria-label="Primary">
+                        {% if user.is_authenticated %}
                             <a href="{% url 'accounts:dashboard_redirect' %}" class="topbar__link{% if ns == 'accounts' and 'dashboard' in url_name %} topbar__link--active{% endif %}">Dashboard</a>
                             <a href="{% url 'trails:list' %}" class="topbar__link{% if ns == 'trails' %} topbar__link--active{% endif %}">Trails</a>
                             <a href="{% url 'events:list' %}" class="topbar__link{% if ns == 'events' %} topbar__link--active{% endif %}">Rides</a>
-                        </nav>
-                    {% endwith %}
-                {% endif %}
+                        {% else %}
+                            <a href="{% url 'trails:list' %}" class="topbar__link{% if ns == 'trails' %} topbar__link--active{% endif %}">Trails</a>
+                        {% endif %}
+                    </nav>
+                {% endwith %}
             </div>
 
             {% if user.is_authenticated %}

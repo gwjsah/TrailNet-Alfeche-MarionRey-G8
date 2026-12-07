@@ -14,10 +14,10 @@
     </a>
 </section>
 
-<form method="get" class="card filter-bar">
-    <div class="filter-bar__fields">
+<section class="filterbar" aria-label="Filter ride events">
+    <form method="get" class="filterbar__row">
         <div class="field">
-            <label for="f-when">When</label>
+            <label class="field__label" for="f-when">When</label>
             <select id="f-when" name="when">
                 <option value="upcoming" {% if selected_when == 'upcoming' %}selected{% endif %}>Upcoming</option>
                 <option value="past" {% if selected_when == 'past' %}selected{% endif %}>Past</option>
@@ -25,7 +25,7 @@
             </select>
         </div>
         <div class="field">
-            <label for="f-trail">Trail</label>
+            <label class="field__label" for="f-trail">Trail</label>
             <select id="f-trail" name="trail">
                 <option value="">All trails</option>
                 {% for t in trails %}
@@ -34,7 +34,7 @@
             </select>
         </div>
         <div class="field">
-            <label for="f-pace">Pace</label>
+            <label class="field__label" for="f-pace">Pace</label>
             <select id="f-pace" name="pace">
                 <option value="">All paces</option>
                 {% for val, label in pace_choices %}
@@ -42,12 +42,12 @@
                 {% endfor %}
             </select>
         </div>
-    </div>
-    <div class="actions">
-        <button type="submit" class="btn btn--primary btn--sm">Filter</button>
-        <a href="{% url 'events:list' %}" class="btn btn--ghost btn--sm">Reset</a>
-    </div>
-</form>
+        <div class="actions">
+            <button type="submit" class="btn btn--primary">Filter</button>
+            <a href="{% url 'events:list' %}" class="btn btn--ghost btn--sm">Reset</a>
+        </div>
+    </form>
+</section>
 
 {% if events %}
     <div class="card card--flush">

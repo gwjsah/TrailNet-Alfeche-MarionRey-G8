@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T14:20:00Z",
+  "title": "Design System: TrailNet",
+  "extensions": {
+    "colorMeta": {
+      "trailhead-emerald": {
+        "role": "primary",
+        "displayName": "Trailhead Emerald",
+        "canonical": "#34d399",
+        "tonalRamp": ["#022c22", "#064e3b", "#047857", "#059669", "#10b981", "#34d399", "#6ee7b7", "#d1fae5"]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#090b0c",
+        "tonalRamp": ["#090b0c", "#0f1214", "#15191c", "#1d2227", "#2b323a", "#46505b", "#a2acb8", "#eef2f5"]
+      },
+      "obsidian-slate": {
+        "role": "neutral",
+        "displayName": "Obsidian Slate",
+        "canonical": "#0f1214",
+        "tonalRamp": ["#090b0c", "#0f1214", "#15191c", "#1d2227", "#2b323a", "#46505b", "#a2acb8", "#eef2f5"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Condensed uppercase hero headlines on auth brand panels." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles and section headers." },
+      "title": { "displayName": "Title", "purpose": "Card and trail row headings." },
+      "body": { "displayName": "Body", "purpose": "Transport guides, reviews, and hazard descriptions (max 68ch)." },
+      "label": { "displayName": "Label", "purpose": "Uppercase monospaced field labels, stat labels, and buttons." },
+      "stat": { "displayName": "Stat", "purpose": "Tabular monospaced head-unit readouts for distance, climb, and ratings." }
+    },
+    "shadows": [
+      { "name": "shadow-float", "value": "0 16px 40px rgba(0, 0, 0, 0.65)", "purpose": "Floating dropdown menus and confirmation modals only." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Hover, focus, and page-entrance transitions (140ms fast / 220ms base)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "767px" },
+      { "name": "lg", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main call to action in Trailhead Emerald with high-contrast dark ink.",
+      "html": "<button class=\"ds-btn ds-btn--primary\" type=\"button\">Add trail</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.65rem 1.15rem; border: 1px solid var(--accent, #34d399); border-radius: var(--radius-sm, 2px); background: var(--accent, #34d399); color: var(--accent-on, #022c22); font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; cursor: pointer; transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn--primary:hover { background: var(--accent-hover, #6ee7b7); border-color: var(--accent-hover, #6ee7b7); } .ds-btn--primary:focus-visible { outline: 2px solid var(--focus-ring, #6ee7b7); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting action on stepped dark surface with hairline border.",
+      "html": "<button class=\"ds-btn-sec\" type=\"button\">Manage trails</button>",
+      "css": ".ds-btn-sec { display: inline-flex; align-items: center; justify-content: center; padding: 0.65rem 1.15rem; border: 1px solid var(--border-default, #2b323a); border-radius: var(--radius-sm, 2px); background: var(--surface-2, #15191c); color: var(--text-primary, #eef2f5); font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; cursor: pointer; transition: background-color 140ms, border-color 140ms; } .ds-btn-sec:hover { background: var(--surface-3, #1d2227); border-color: var(--border-strong, #46505b); } .ds-btn-sec:focus-visible { outline: 2px solid var(--focus-ring, #6ee7b7); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed obsidian input with uppercase mono label and emerald focus ring.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-q\">Trail Search</label><input id=\"ds-q\" class=\"ds-input\" type=\"search\" placeholder=\"Magdooc, Busay...\"></div>",
+      "css": ".ds-field { display: grid; gap: 0.5rem; } .ds-label { font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary, #a2acb8); } .ds-input { width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--border-default, #2b323a); border-radius: var(--radius-sm, 2px); background: var(--surface-0, #090b0c); color: var(--text-primary, #eef2f5); font-size: 0.875rem; } .ds-input:focus { outline: none; border-color: var(--accent, #34d399); box-shadow: 0 0 0 2px var(--accent-tint, rgba(52,211,153,0.11)); }"
+    },
+    {
+      "name": "Difficulty Shape Badge",
+      "kind": "chip",
+      "description": "Shape-coded MTB trail difficulty marker where shape carries meaning.",
+      "html": "<span class=\"ds-diff\"><svg class=\"ds-diff__shape\" viewBox=\"0 0 12 12\" aria-hidden=\"true\"><rect x=\"1\" y=\"1\" width=\"10\" height=\"10\" rx=\"1\" fill=\"#5aa2fb\"/></svg>Blue</span>",
+      "css": ".ds-diff { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.22rem 0.65rem 0.22rem 0.5rem; border: 1px solid var(--border-default, #2b323a); border-radius: var(--radius-pill, 2px); background: var(--surface-2, #15191c); color: var(--text-primary, #eef2f5); font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; } .ds-diff__shape { width: 12px; height: 12px; }"
+    },
+    {
+      "name": "Trail Status Chip",
+      "kind": "chip",
+      "description": "Icon-paired trail operational status chip (Open, Maintenance, Closed).",
+      "html": "<span class=\"ds-status\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Open</span>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.22rem 0.6rem 0.22rem 0.45rem; border: 1px solid var(--accent-border, rgba(52,211,153,0.36)); border-radius: var(--radius-pill, 2px); background: var(--ok-tint, rgba(52,211,153,0.11)); color: var(--ok, #34d399); font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }"
+    },
+    {
+      "name": "Trail Telemetry Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Stepped obsidian card with tabular monospace distance, climb, and rating readouts.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card__title\">Magdooc</h3><p class=\"ds-card__loc\">Talisay City, Cebu</p><dl class=\"ds-stats\"><div><dt>Distance</dt><dd>8.50<span>km</span></dd></div><div><dt>Climb</dt><dd>420<span>m</span></dd></div><div><dt>Rating</dt><dd class=\"is-accent\">4.8</dd></div></dl></article>",
+      "css": ".ds-card { padding: 1.25rem; background: var(--surface-1, #0f1214); border: 1px solid var(--border-subtle, #1e2328); border-radius: var(--radius-lg, 3px); color: var(--text-primary, #eef2f5); transition: transform 140ms, background-color 140ms, border-color 140ms; } .ds-card:hover { transform: translateY(-2px); background: var(--surface-2, #15191c); border-color: var(--border-strong, #46505b); } .ds-card__title { margin: 0; font-size: 1.15rem; font-weight: 700; } .ds-card__loc { margin: 0.25rem 0 1rem; font-size: 0.875rem; color: var(--text-secondary, #a2acb8); } .ds-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 0; padding-top: 1rem; border-top: 1px solid var(--border-subtle, #1e2328); } .ds-stats dt { font-family: var(--font-mono, monospace); font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted, #7f8a96); } .ds-stats dd { margin: 0.25rem 0 0; font-family: var(--font-mono, monospace); font-size: 1.45rem; font-weight: 700; } .ds-stats dd.is-accent { color: var(--accent, #34d399); } .ds-stats span { font-size: 0.875rem; color: var(--text-muted, #7f8a96); margin-left: 2px; }"
+    },
+    {
+      "name": "Top Navigation Bar",
+      "kind": "nav",
+      "description": "Sticky dark topbar with emerald brand mark and bottom-bordered active tab.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-nav__brand\"><span class=\"ds-nav__mark\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" aria-hidden=\"true\"><path d=\"M3 19 10 6l5 8 3-4 3 9z\"/></svg></span>TrailNet</span><nav class=\"ds-nav__links\"><a class=\"ds-nav__link is-active\" href=\"#\">Dashboard</a><a class=\"ds-nav__link\" href=\"#\">Trails</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 1.5rem; height: 60px; padding: 0 1.25rem; background: var(--surface-1, #0f1214); border-bottom: 1px solid var(--border-subtle, #1e2328); color: var(--text-primary, #eef2f5); } .ds-nav__brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; } .ds-nav__mark { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent, #34d399); color: var(--accent-on, #022c22); border-radius: 2px; } .ds-nav__links { display: flex; gap: 0.25rem; height: 100%; align-items: center; } .ds-nav__link { padding: 0.5rem 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary, #a2acb8); text-decoration: none; } .ds-nav__link:hover { color: var(--text-primary, #eef2f5); background: var(--surface-2, #15191c); } .ds-nav__link.is-active { color: var(--accent, #34d399); box-shadow: inset 0 -2px 0 var(--accent, #34d399); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Trailhead Signpost",
+    "overview": "TrailNet is a dark-first, utilitarian mountain biking portal for Cebu, Philippines. Designed as the companion and moderation desk for riders and admins, the interface behaves like a rugged trailhead signboard combined with a night-mode bike computer: high-contrast numeric telemetry, unmistakable shape-coded difficulty markers, and scannable status boards with zero decorative fluff.\n\nSurfaces stay dark and calm so the single emerald accent cuts through like a headlight on a dark singletrack. Every interactive element is sharp, tactile, and instrument-grade, favoring crisp 1px hairlines, stepped obsidian grays, and monospaced uppercase controls over soft consumer-app cards or heavy drop shadows.",
+    "keyCharacteristics": [
+      "Dark-first obsidian surfaces stepped by lightness rather than drop shadows",
+      "Single vivid Trailhead Emerald accent reserved for primary actions, active nav, focus rings, and key ratings",
+      "Shape-coded trail difficulty badges (circle, square, diamond, double diamond) where color only reinforces shape",
+      "Monospaced tabular numerals for distances, elevation gain, ratings, and moderation counts",
+      "Sharp technical 2px–3px corners and 1px hairline dividers throughout"
+    ],
+    "rules": [
+      { "name": "The Headlight Rule", "body": "Trailhead Emerald appears only on primary actions, active navigation, focus rings, and highlighted stats. Never flood whole cards or backgrounds with green.", "section": "colors" },
+      { "name": "The Shape-First Rule", "body": "Difficulty badges and status chips always pair an icon or geometric shape with a text label; color only reinforces meaning.", "section": "colors" },
+      { "name": "The Telemetry Numeral Rule", "body": "Every numeric stat (km, meters, ratings, counts) uses monospaced tabular figures (tabular-nums) so columns and readouts never jitter.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Resting cards, list rows, and buttons never carry drop shadows. Depth is communicated by stepping surface lightness (#090b0c -> #0f1214 -> #15191c -> #1d2227) and border contrast.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use Trailhead Emerald (#34d399) sparingly for primary CTAs, active nav states, focus rings, and key ratings.",
+      "Do pair every difficulty badge and status chip with its geometric shape or SVG icon and explicit text label.",
+      "Do use tabular-nums monospace (JetBrains Mono) for all trail distances, elevation gains, counts, and timestamps.",
+      "Do keep cards flat on #0f1214 with 1px hairline borders and divide list items with 1px rules instead of nesting cards."
+    ],
+    "donts": [
+      "Don't use large rounded corners (8px–16px+) or heavy drop shadows on resting cards.",
+      "Don't convey trail difficulty, hazard trust, or status through color alone.",
+      "Don't use inline style=\"...\" attributes, !important, or external UI frameworks.",
+      "Don't show Dismissed or Resolved hazards on the public Trail Status board, or imply that a hazard report closes a trail without Admin action."
+    ]
+  }
+}

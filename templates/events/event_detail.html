@@ -63,7 +63,7 @@
     <div class="detail-stack">
         <section class="card card--flush" id="chat" aria-labelledby="chat-title">
             <div class="section__head rows__item">
-                <h2 id="chat-title">
+                <h2 id="chat-title" class="actions">
                     <svg class="icon" aria-hidden="true"><use href="#i-message"></use></svg>
                     Crew Chat
                 </h2>
@@ -94,13 +94,15 @@
                     {% endif %}
                 </div>
 
-                <form method="post" action="{% url 'events:chat_post' event.pk %}" id="chat-form" class="rows__item" style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);">
-                    {% csrf_token %}
-                    {% include 'partials/_form_fields.html' with form=chat_form %}
-                    <div class="actions">
-                        <button type="submit" class="btn btn--primary btn--sm">Send message</button>
-                    </div>
-                </form>
+                <div class="rows__item">
+                    <form method="post" action="{% url 'events:chat_post' event.pk %}" id="chat-form" class="rows__body">
+                        {% csrf_token %}
+                        {% include 'partials/_form_fields.html' with form=chat_form %}
+                        <div class="actions">
+                            <button type="submit" class="btn btn--primary btn--sm">Send message</button>
+                        </div>
+                    </form>
+                </div>
             {% else %}
                 <div class="empty">
                     <p>Crew chat is restricted to riders who RSVP <strong>Going</strong> or <strong>Maybe</strong>.</p>
