@@ -165,8 +165,15 @@ def event_rsvp(request, pk):
 
     with transaction.atomic():
         event = get_object_or_404(RideEvent.objects.select_for_update(), pk=pk)
+        if not event.is_upcoming:
+            messages.error(request, 'RSVPs are closed for past rides.')
+            return redirect(event)
         existing = EventRSVP.objects.filter(event=event, user=request.user).first()
-        if status == EventRSVP.Status.GOING and (not existing or existing.status != EventRSVP.Status.GOING):
+        needs_capacity = (
+            (status == EventRSVP.Status.GOING and (not existing or existing.status != EventRSVP.Status.GOING))
+            or (status == EventRSVP.Status.MAYBE and (not existing or existing.status == EventRSVP.Status.DECLINED))
+        )
+        if needs_capacity:
             going_count = event.rsvps.filter(status=EventRSVP.Status.GOING).count()
             if going_count >= event.max_riders:
                 messages.error(request, f'This ride is full ({event.max_riders}/{event.max_riders} Going).')
@@ -187,11 +194,13 @@ def event_rsvp(request, pk):
 def event_chat_post(request, pk):
     """Post a message to the event crew chat (BR-10: Going/Maybe only)."""
     event = get_object_or_404(RideEvent, pk=pk)
-    if not _user_can_chat(event, request.user):
+    wants_json = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    if not event.is_upcoming or not _user_can_chat(event, request.user):
+        if wants_json:
+            return JsonResponse({'error': 'Crew chat is closed or requires an active Going/Maybe RSVP.'}, status=403)
         raise PermissionDenied
 
     form = ChatMessageForm(request.POST)
-    wants_json = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
     if form.is_valid():
         msg = form.save(commit=False)
         msg.event = event
@@ -225,6 +234,7 @@ def event_chat_messages(request, pk):
     after = request.GET.get('after', '').strip()
     if after.isdigit():
         qs = qs.filter(id__gt=int(after))
+    qs = qs.order_by('id')[:100]
 
     data = [
         {

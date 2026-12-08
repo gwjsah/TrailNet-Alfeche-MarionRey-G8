@@ -8,6 +8,17 @@ from django.core.files.uploadedfile import UploadedFile
 
 User = get_user_model()
 
+MAX_PHOTO_BYTES = 2 * 1024 * 1024
+
+
+class BoundedImageField(forms.ImageField):
+    """Reject oversized uploads before Pillow opens and parses the image."""
+
+    def to_python(self, data):
+        if data and getattr(data, 'size', 0) > MAX_PHOTO_BYTES:
+            raise forms.ValidationError('Profile photo must be 2 MB or smaller.')
+        return super().to_python(data)
+
 
 class RiderRegistrationForm(UserCreationForm):
     """Registration form for new TrailNet accounts with email uniqueness check."""
@@ -69,11 +80,14 @@ class RiderRegistrationForm(UserCreationForm):
 class ProfileUpdateForm(forms.ModelForm):
     """Form allowing logged-in users to update their own profile details."""
 
-    MAX_PHOTO_BYTES = 2 * 1024 * 1024
+    MAX_PHOTO_BYTES = MAX_PHOTO_BYTES
     ALLOWED_PHOTO_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
 
     class Meta:
         model = User
+        field_classes = {
+            'profile_photo': BoundedImageField,
+        }
         fields = (
             'full_name',
             'mtb_discipline',
