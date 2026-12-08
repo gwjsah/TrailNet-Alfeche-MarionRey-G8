@@ -55,7 +55,10 @@ class ReviewForm(forms.ModelForm):
         widgets = {'review_text': forms.Textarea(attrs={'rows': 4})}
 
     def clean_review_text(self):
-        return (self.cleaned_data.get('review_text') or '').strip()
+        text = (self.cleaned_data.get('review_text') or '').strip()
+        if len(text) > 2000:
+            raise forms.ValidationError('Review must be 2000 characters or less.')
+        return text
 
 
 class HazardForm(forms.ModelForm):
@@ -65,4 +68,7 @@ class HazardForm(forms.ModelForm):
         widgets = {'description': forms.Textarea(attrs={'rows': 4})}
 
     def clean_description(self):
-        return _clean_required_text(self.cleaned_data.get('description'), 'Description')
+        desc = _clean_required_text(self.cleaned_data.get('description'), 'Description')
+        if len(desc) > 1000:
+            raise forms.ValidationError('Description must be 1000 characters or less.')
+        return desc

@@ -234,6 +234,7 @@ def event_chat_messages(request, pk):
     after = request.GET.get('after', '').strip()
     if after.isdigit():
         qs = qs.filter(id__gt=int(after))
+    qs = qs.order_by('id')[:100]
 
     data = [
         {
