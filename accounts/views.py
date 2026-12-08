@@ -110,6 +110,8 @@ def profile_view(request):
 @login_required
 def profile_edit_view(request):
     """Allow the currently logged-in user to update their own profile details."""
+    old_name = request.user.profile_photo.name if request.user.profile_photo else None
+    storage = request.user.profile_photo.storage if request.user.profile_photo else None
     if request.method == 'POST':
         form = ProfileUpdateForm(
             request.POST,
@@ -117,7 +119,10 @@ def profile_edit_view(request):
             instance=request.user,
         )
         if form.is_valid():
-            form.save()
+            user = form.save()
+            new_name = user.profile_photo.name if user.profile_photo else None
+            if old_name and old_name != new_name and storage:
+                storage.delete(old_name)
             messages.success(request, 'Your profile has been updated.')
             return redirect('accounts:profile')
         messages.error(request, 'Please correct the errors below.')
