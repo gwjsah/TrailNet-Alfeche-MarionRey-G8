@@ -10,14 +10,6 @@ backed by PostgreSQL (Supabase).
 - **Repository:** https://github.com/gwjsah/TrailNet-Alfeche-MarionRey-G8
 - **Final SDD:** [`docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf`](docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf)
 
-### Test accounts per role
-
-| Role | Username | Password |
-|---|---|---|
-| Rider | `demo_rider` | `TrailRider1!` |
-| Steward | `demo_steward` | `TrailSteward1!` |
-| Administrator | `demo_admin` | `TrailAdmin1!` |
-
 ### Deployment steps (Render + Supabase)
 
 1. Provision a PostgreSQL database on **Supabase** and copy the **Session pooler** connection details (`DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`).
@@ -30,7 +22,7 @@ backed by PostgreSQL (Supabase).
    - `ALLOWED_HOSTS=<your-service>.onrender.com`
    - `CSRF_TRUSTED_ORIGINS=https://<your-service>.onrender.com`
    - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (Supabase credentials)
-6. Deploy from `main` and run `python manage.py seed_demo` (or via Render shell) to populate pilot trails, test accounts, and sample data.
+6. Deploy from `main`, run `python manage.py seed_trails` (via Render shell) to populate pilot trails, and create an admin account via `python manage.py createsuperuser` (`seed_demo` is restricted to `DEBUG=True` local dev).
 
 ## Core feature: Trail Directory, Reviews and Hazard Reporting
 
