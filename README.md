@@ -6,16 +6,9 @@ backed by PostgreSQL (Supabase).
 
 ## Deployment
 
-- **Live URL:** Pending Render deployment (will be updated once deployed from `main`)
+- **Live URL:** https://trailnet-alfeche-marionrey-g8.onrender.com/
 - **Repository:** https://github.com/gwjsah/TrailNet-Alfeche-MarionRey-G8
-
-### Test accounts per role
-
-| Role | Username | Password |
-|---|---|---|
-| Rider | `demo_rider` | `TrailRider1!` |
-| Steward | `demo_steward` | `TrailSteward1!` |
-| Administrator | `demo_admin` | `TrailAdmin1!` |
+- **Final SDD:** [`docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf`](docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf)
 
 ### Deployment steps (Render + Supabase)
 
@@ -29,7 +22,7 @@ backed by PostgreSQL (Supabase).
    - `ALLOWED_HOSTS=<your-service>.onrender.com`
    - `CSRF_TRUSTED_ORIGINS=https://<your-service>.onrender.com`
    - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (Supabase credentials)
-6. Deploy from `main` and run `python manage.py seed_demo` (or via Render shell) to populate pilot trails, test accounts, and sample data.
+6. Deploy from `main`, run `python manage.py seed_trails` (via Render shell) to populate pilot trails, and create an admin account via `python manage.py createsuperuser` (`seed_demo` is restricted to `DEBUG=True` local dev).
 
 ## Core feature: Trail Directory, Reviews and Hazard Reporting
 
@@ -106,3 +99,9 @@ python manage.py test --keepdb
 
 `--keepdb` reuses the test database instead of creating and dropping it each run. This
 matters on Supabase, where dropping it can fail while the pooler still holds a session.
+
+## Documentation
+
+- [Final Software Design Document (SDD)](docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf)
+- [PD2 Deliverable](docs/TrailNet-Alfeche-MarionRey-G8-PD2.pdf)
+- [PD3 Deliverable](docs/TrailNet-Alfeche-MarionRey-G8-PD3.pdf)

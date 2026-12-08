@@ -122,7 +122,11 @@ def _denied(request):
 def _back(request, trail):
     """Redirect to ?next (same host only) or the trail page."""
     nxt = request.POST.get('next', '')
-    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+    if nxt and url_has_allowed_host_and_scheme(
+        nxt,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
         return redirect(nxt)
     return redirect(trail)
 

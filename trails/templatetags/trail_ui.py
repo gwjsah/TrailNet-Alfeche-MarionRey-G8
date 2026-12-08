@@ -21,7 +21,7 @@ ACTIVE = [HazardReport.Status.PENDING, HazardReport.Status.VERIFIED]
 @register.simple_tag
 def trail_board():
     """Every trail with its active (Pending/Verified) hazards. Problem trails sort first."""
-    active = HazardReport.objects.filter(status__in=ACTIVE)
+    active = HazardReport.objects.filter(status__in=ACTIVE).only('id', 'trail_id', 'status', 'hazard_type')
     rows = []
     for trail in Trail.objects.prefetch_related(Prefetch('hazard_reports', active, to_attr='active_hazards')):
         pending = sum(h.status == HazardReport.Status.PENDING for h in trail.active_hazards)
