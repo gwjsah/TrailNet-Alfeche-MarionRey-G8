@@ -129,3 +129,45 @@ class RideEventTests(TestCase):
 
         self.client.force_login(self.steward)
         self.assertEqual(self.client.get(reverse('events:update', args=[event.pk])).status_code, 200)
+
+    def test_rsvp_maybe_blocked_when_event_full(self):
+        event = RideEvent.objects.create(
+            trail=self.trail,
+            creator=self.rider,
+            title='Full Crew',
+            meeting_datetime=timezone.now() + timedelta(hours=5),
+            meeting_point='Trailhead',
+            max_riders=2,
+        )
+        EventRSVP.objects.create(event=event, user=self.rider, status=EventRSVP.Status.GOING)
+        EventRSVP.objects.create(event=event, user=self.steward, status=EventRSVP.Status.GOING)
+
+        self.client.force_login(self.other)
+        self.client.post(reverse('events:rsvp', args=[event.pk]), {'status': EventRSVP.Status.MAYBE})
+        self.assertFalse(EventRSVP.objects.filter(event=event, user=self.other).exists())
+        self.assertEqual(self.client.get(reverse('events:chat_messages', args=[event.pk])).status_code, 403)
+        self.assertEqual(
+            self.client.post(reverse('events:chat_post', args=[event.pk]), {'message_text': 'Bypass'}).status_code,
+            403,
+        )
+
+    def test_rsvp_and_chat_post_blocked_for_past_event(self):
+        past_event = RideEvent.objects.create(
+            trail=self.trail,
+            creator=self.rider,
+            title='Past Ride',
+            meeting_datetime=timezone.now() - timedelta(hours=5),
+            meeting_point='Trailhead',
+            max_riders=10,
+        )
+        EventRSVP.objects.create(event=past_event, user=self.rider, status=EventRSVP.Status.GOING)
+
+        self.client.force_login(self.other)
+        self.client.post(reverse('events:rsvp', args=[past_event.pk]), {'status': EventRSVP.Status.GOING})
+        self.assertFalse(EventRSVP.objects.filter(event=past_event, user=self.other).exists())
+
+        self.client.force_login(self.rider)
+        self.assertEqual(
+            self.client.post(reverse('events:chat_post', args=[past_event.pk]), {'message_text': 'Late'}).status_code,
+            403,
+        )

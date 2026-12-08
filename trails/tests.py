@@ -305,3 +305,26 @@ class HardeningTests(TestCase):
         listed = resp.context['trails'][0]
         self.assertTrue(hasattr(listed, 'avg_rating'))
         self.assertEqual(listed.avg_rating, 4.0)
+
+    @override_settings(DEBUG=False)
+    def test_seed_demo_blocked_when_debug_false(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+        with self.assertRaises(CommandError):
+            call_command('seed_demo')
+
+    def test_review_and_hazard_forms_enforce_max_length(self):
+        self.client.force_login(self.rider)
+        resp = self.client.post(reverse('trails:hazard_create', args=[self.trail.pk]), {
+            'hazard_type': 'Fallen Tree',
+            'description': 'x' * 1001,
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('description', resp.context['form'].errors)
+
+        resp = self.client.post(reverse('trails:review_update', args=[self.review.pk]), {
+            'rating': 5,
+            'review_text': 'x' * 2001,
+        })
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('review_text', resp.context['form'].errors)
