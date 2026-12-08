@@ -6,8 +6,9 @@ backed by PostgreSQL (Supabase).
 
 ## Deployment
 
-- **Live URL:** Pending Render deployment (will be updated once deployed from `main`)
+- **Live URL:** https://trailnet-alfeche-marionrey-g8.onrender.com/
 - **Repository:** https://github.com/gwjsah/TrailNet-Alfeche-MarionRey-G8
+- **Final SDD:** [`docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf`](docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf)
 
 ### Test accounts per role
 
@@ -106,3 +107,9 @@ python manage.py test --keepdb
 
 `--keepdb` reuses the test database instead of creating and dropping it each run. This
 matters on Supabase, where dropping it can fail while the pooler still holds a session.
+
+## Documentation
+
+- [Final Software Design Document (SDD)](docs/TrailNet-Alfeche-MarionRey-G8-SDD-Final.pdf)
+- [PD2 Deliverable](docs/TrailNet-Alfeche-MarionRey-G8-PD2.pdf)
+- [PD3 Deliverable](docs/TrailNet-Alfeche-MarionRey-G8-PD3.pdf)
